@@ -3,12 +3,25 @@
 // type：持股調整｜經理人異動｜績效與觀點｜配息｜待觀察
 // verified: false 表示只找到二手摘要、尚未由基金公司文件確認
 const NEWS_META = {
-  updated: "2026-11-27",
-  next: "2026-11-30",
+  updated: "2026-11-30",
+  next: "2026-12-07",
   frequency: "每週一（追蹤人事、評論與事件；各基金上月月報多在月中前公布，公布後的那一週補上持股變化）",
 };
 
 const NEWS = [
+  {
+    fund: "allianz", date: "2026-11-30", asOf: "2026-10-31", type: "持股調整",
+    title: "10 月可轉債降到約 27%、現金升到約 7.5%，資訊科技比重下降",
+    points: [
+      "資產配置（9/30 → 10/31）：股票 33.0% → 32.7%、非投資等級債 32.6% → 33.0%、可轉債 29.6% → 26.8%、現金與其他 4.8% → 7.5%（其中流動資金 6.28%）。",
+      "產業：資訊科技 25.1% → 21.4%；通訊服務 11.9%、金融 10.7%、健康護理 10.1%。",
+      "前十大：NVIDIA 3.2% → 2.99%、Apple 2.6% → 2.72%、Microsoft 2.3% → 2.39%、Alphabet 公司債 1.8% → 1.22%；JPMorgan Chase 新進（0.74%），Welltower 可轉債退出。",
+      "規模 569.8 億 → 561.1 億美元；AT 美元截至 10 月底：近 3 個月 −1.74%、今年以來 +3.42%、近 1 年 +3.36%。未找到經理人文字評論。",
+    ],
+    source: { name: "安聯投信 2026 年 10 月月報（資料日期 2026/10/31）", url: "https://tw.allianzgi.com/documents/f-FV1" },
+    note: "9/30 數字取自香港版月報、10/31 取自台灣版月報，分類口徑可能略有差異。台灣版績效欄的資料日期仍印 2026/9/30，但數字與 10/30 淨值相符（本站以淨值核對）。",
+    verified: true,
+  },
   {
     fund: "allianz", date: "2026-11-27", asOf: "2026-11-25", type: "績效與觀點",
     title: "近期回檔：近 1 個月約 −4.6%、近 3 個月約 −7.6%，今年以來轉為小幅負報酬",
@@ -28,7 +41,7 @@ const NEWS = [
       "高收益債部位殖利率約 7.83%、存續期間約 3.95 年；同基金 AM 月配級別年化配息率約 8.2%，本站分析的 AT 級別不配息。",
     ],
     source: { name: "安聯收益成長基金 2026/9/30 月報", url: "https://doc.morningstar.com/document/2eec6bd0713d1017543747be72cc3e73.msdoc/?clientid=chiefsec&key=2ac645c64ae76124" },
-    note: "10 月月報尚未取得，下次更新時比較配置變化。",
+    note: "10 月月報已於 11/30 取得，配置變化見 11/30 的持股調整。",
     verified: true,
   },
   {
@@ -240,7 +253,7 @@ const NEWS = [
     title: "傳債券經理人 Greg Wilensky 將退休，不另補人",
     points: [
       "第 3 季評論摘要提到 Wilensky 將退休、不會指定直接接替者，由 Jeremiah Buckley 與 Michael Keough 續任共同經理人。",
-      "駿利官方 10/31 月報與美國官網產品頁仍列有 Wilensky；11/20 再搜尋，仍未找到基金公司或媒體的正式公告。",
+      "駿利官方 10/31 月報與美國官網產品頁仍列有 Wilensky；11/30 再搜尋，仍未找到基金公司或媒體的正式公告。",
     ],
     source: { name: "Seeking Alpha 轉載之第 3 季評論摘要", url: "https://seekingalpha.com/article/4958494-janus-henderson-balanced-fund-q3-2026-commentary" },
     verified: false,
