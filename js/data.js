@@ -1,5 +1,5 @@
-// 由資料整理腳本產生：淨值計算至 2026/12/02，持股與配置為 2026 年 9–10 月月報
-const AS_OF = {"updated":"2026-12-03","reports":"2026 年 9～10 月","end":"2026-12-02","lagging":[{"key":"franklin","short":"富蘭克林穩定月收益","end":"2026-12-01"},{"key":"janus","short":"駿利亨德森平衡","end":"2026-12-01"},{"key":"pimco","short":"PIMCO 收益增長","end":"2026-12-01"},{"key":"leaders","short":"元大全球優質龍頭平衡","end":"2026-12-01"},{"key":"yuantami","short":"元大優質收益成長多重資產","end":"2026-12-01"}]};
+// 由資料整理腳本產生：淨值計算至 2026/12/03，持股與配置為 2026 年 9–10 月月報
+const AS_OF = {"updated":"2026-12-04","reports":"2026 年 9～10 月","end":"2026-12-03","lagging":[{"key":"pimco","short":"PIMCO 收益增長","end":"2026-12-02"},{"key":"leaders","short":"元大全球優質龍頭平衡","end":"2026-12-02"},{"key":"yuantami","short":"元大優質收益成長多重資產","end":"2026-12-02"}]};
 
 const FUNDS = [
  {
@@ -10,40 +10,40 @@ const FUNDS = [
   "cur": "USD",
   "inception": "2015-01-09",
   "dataStart": "2015-01-08",
-  "end": "2026-12-01",
+  "end": "2026-12-03",
   "aum": 14704131037,
   "aumCur": "USD",
   "category": "美元平衡型股債混合",
   "risk": "RR3",
   "per": {
    "1": {
-    "ret": 0.0695,
-    "vol": 0.0555,
-    "sharpe": 0.56,
+    "ret": 0.0631,
+    "vol": 0.0551,
+    "sharpe": 0.45,
     "rf": 0.0382
    },
    "3": {
-    "ret": 0.0875,
+    "ret": 0.0884,
     "vol": 0.0618,
-    "sharpe": 0.7,
+    "sharpe": 0.72,
     "rf": 0.0441
    },
    "5": {
-    "ret": 0.0526,
-    "vol": 0.0762,
-    "sharpe": 0.16,
+    "ret": 0.051,
+    "vol": 0.0761,
+    "sharpe": 0.14,
     "rf": 0.0402
    },
    "10": {
-    "ret": 0.0532,
+    "ret": 0.0535,
     "vol": 0.0883,
-    "sharpe": 0.31,
+    "sharpe": 0.32,
     "rf": 0.0255
    },
    "si": {
-    "cum": 0.6569,
+    "cum": 0.6609,
     "vol": 0.0901,
-    "months": 142.7
+    "months": 142.8
    }
   },
   "mdd3": {
@@ -69,7 +69,7 @@ const FUNDS = [
    "2023": 0.0705,
    "2024": 0.0606,
    "2025": 0.1087,
-   "2026": 0.0586
+   "2026": 0.0611
   },
   "sectors": [
    [
@@ -258,28 +258,28 @@ const FUNDS = [
   "cur": "USD",
   "inception": "2015-03-11",
   "dataStart": "2016-09-19",
-  "end": "2026-12-02",
+  "end": "2026-12-03",
   "aum": 4683272526,
   "aumCur": "USD",
   "category": "美元平衡型股債混合",
   "risk": "RR3",
   "per": {
    "1": {
-    "ret": 0.0837,
-    "vol": 0.0989,
-    "sharpe": 0.46,
+    "ret": 0.0807,
+    "vol": 0.0988,
+    "sharpe": 0.43,
     "rf": 0.0382
    },
    "3": {
     "ret": 0.1351,
-    "vol": 0.0955,
+    "vol": 0.0956,
     "sharpe": 0.95,
     "rf": 0.0441
    },
    "5": {
-    "ret": 0.0646,
+    "ret": 0.0636,
     "vol": 0.1124,
-    "sharpe": 0.22,
+    "sharpe": 0.21,
     "rf": 0.0402
    },
    "10": {
@@ -480,28 +480,28 @@ const FUNDS = [
   "cur": "USD",
   "inception": "1997-01-03",
   "dataStart": "1997-01-02",
-  "end": "2026-12-02",
-  "aum": 18785467063,
+  "end": "2026-12-03",
+  "aum": 18093465317,
   "aumCur": "USD",
   "category": "美元平衡型股債混合",
   "risk": "RR3",
   "per": {
    "1": {
-    "ret": 0.0318,
+    "ret": 0.0313,
     "vol": 0.1059,
-    "sharpe": -0.06,
+    "sharpe": -0.07,
     "rf": 0.0382
    },
    "3": {
-    "ret": 0.1073,
+    "ret": 0.1072,
     "vol": 0.1019,
     "sharpe": 0.62,
     "rf": 0.0441
    },
    "5": {
-    "ret": 0.0458,
+    "ret": 0.0463,
     "vol": 0.1096,
-    "sharpe": 0.05,
+    "sharpe": 0.06,
     "rf": 0.0402
    },
    "10": {
@@ -511,9 +511,9 @@ const FUNDS = [
     "rf": 0.0255
    },
    "si": {
-    "cum": 5.7376,
+    "cum": 5.7361,
     "vol": 0.0997,
-    "months": 358.9
+    "months": 359
    }
   },
   "mdd3": {
@@ -557,7 +557,7 @@ const FUNDS = [
    "2023": 0.1252,
    "2024": 0.0882,
    "2025": 0.174,
-   "2026": 0.0174
+   "2026": 0.0172
   },
   "sectors": [
    [
@@ -728,40 +728,40 @@ const FUNDS = [
   "cur": "USD",
   "inception": "1998-12-24",
   "dataStart": "2001-08-27",
-  "end": "2026-12-01",
+  "end": "2026-12-03",
   "aum": 10771014771,
   "aumCur": "USD",
   "category": "美元平衡型股債混合",
   "risk": "RR3",
   "per": {
    "1": {
-    "ret": 0.0092,
+    "ret": 0.0062,
     "vol": 0.1036,
-    "sharpe": -0.28,
+    "sharpe": -0.31,
     "rf": 0.0382
    },
    "3": {
-    "ret": 0.1025,
+    "ret": 0.1024,
     "vol": 0.1049,
     "sharpe": 0.56,
     "rf": 0.0441
    },
    "5": {
-    "ret": 0.0465,
-    "vol": 0.1142,
-    "sharpe": 0.06,
+    "ret": 0.0455,
+    "vol": 0.1141,
+    "sharpe": 0.05,
     "rf": 0.0402
    },
    "10": {
-    "ret": 0.0826,
+    "ret": 0.0825,
     "vol": 0.1128,
     "sharpe": 0.51,
     "rf": 0.0255
    },
    "si": {
-    "cum": 3.5342,
+    "cum": 3.5333,
     "vol": 0.1038,
-    "months": 303.1
+    "months": 303.2
    }
   },
   "mdd3": {
@@ -801,7 +801,7 @@ const FUNDS = [
    "2023": 0.1361,
    "2024": 0.1366,
    "2025": 0.1341,
-   "2026": 0.007
+   "2026": 0.0068
   },
   "sectors": [
    [
@@ -982,16 +982,16 @@ const FUNDS = [
   "cur": "USD",
   "inception": "2023-11-30",
   "dataStart": "2023-10-27",
-  "end": "2026-12-01",
-  "aum": 20583071256,
+  "end": "2026-12-02",
+  "aum": 20362266608,
   "aumCur": "USD",
   "category": "美元平衡型股債混合",
   "risk": "RR3",
   "per": {
    "1": {
-    "ret": 0.1077,
+    "ret": 0.1045,
     "vol": 0.1019,
-    "sharpe": 0.68,
+    "sharpe": 0.65,
     "rf": 0.0382
    },
    "3": {
@@ -1184,40 +1184,40 @@ const FUNDS = [
   "cur": "USD",
   "inception": "2006-10-13",
   "dataStart": "2013-07-29",
-  "end": "2026-12-02",
-  "aum": 17723116073,
+  "end": "2026-12-03",
+  "aum": 17315929170,
   "aumCur": "USD",
   "category": "環球股票收益",
   "risk": "RR3",
   "per": {
    "1": {
-    "ret": 0.1262,
+    "ret": 0.1237,
     "vol": 0.0915,
-    "sharpe": 0.96,
+    "sharpe": 0.93,
     "rf": 0.0382
    },
    "3": {
-    "ret": 0.1483,
+    "ret": 0.1477,
     "vol": 0.105,
     "sharpe": 0.99,
     "rf": 0.0441
    },
    "5": {
-    "ret": 0.0865,
+    "ret": 0.0861,
     "vol": 0.1211,
     "sharpe": 0.38,
     "rf": 0.0402
    },
    "10": {
-    "ret": 0.0891,
+    "ret": 0.0889,
     "vol": 0.1218,
     "sharpe": 0.52,
     "rf": 0.0255
    },
    "si": {
-    "cum": 1.5938,
+    "cum": 1.59,
     "vol": 0.116,
-    "months": 160.1
+    "months": 160.2
    }
   },
   "mdd3": {
@@ -1245,7 +1245,7 @@ const FUNDS = [
    "2023": 0.1576,
    "2024": 0.1666,
    "2025": 0.1259,
-   "2026": 0.1134
+   "2026": 0.1118
   },
   "sectors": [
    [
@@ -1429,33 +1429,33 @@ const FUNDS = [
   "cur": "TWD",
   "inception": "2019-06-10",
   "dataStart": "2019-06-10",
-  "end": "2026-12-02",
+  "end": "2026-12-03",
   "aum": 96043568214,
   "aumCur": "TWD",
   "category": "台灣大型股票",
   "risk": "RR4",
   "per": {
    "1": {
-    "ret": 0.608,
-    "vol": 0.3383,
-    "sharpe": 1.75,
+    "ret": 0.6161,
+    "vol": 0.3384,
+    "sharpe": 1.77,
     "rf": 0.017
    },
    "3": {
-    "ret": 0.4628,
-    "vol": 0.2861,
-    "sharpe": 1.56,
+    "ret": 0.4701,
+    "vol": 0.2862,
+    "sharpe": 1.58,
     "rf": 0.0169
    },
    "5": {
-    "ret": 0.2557,
+    "ret": 0.2608,
     "vol": 0.2524,
-    "sharpe": 0.95,
+    "sharpe": 0.97,
     "rf": 0.0152
    },
    "10": null,
    "si": {
-    "cum": 4.985,
+    "cum": 5.075,
     "vol": 0.2339,
     "months": 89.8
    }
@@ -1479,7 +1479,7 @@ const FUNDS = [
    "2023": 0.2868,
    "2024": 0.4716,
    "2025": 0.3656,
-   "2026": 0.5087
+   "2026": 0.5314
   },
   "sectors": [
    [
@@ -1626,23 +1626,23 @@ const FUNDS = [
   "cur": "TWD",
   "inception": "2024-01-23",
   "dataStart": "2024-01-23",
-  "end": "2026-12-02",
+  "end": "2026-12-03",
   "aum": 1142271960,
   "aumCur": "TWD",
   "category": "台灣大型股票",
   "risk": "RR4",
   "per": {
    "1": {
-    "ret": 0.2681,
+    "ret": 0.2751,
     "vol": 0.1493,
-    "sharpe": 1.68,
+    "sharpe": 1.73,
     "rf": 0.017
    },
    "3": null,
    "5": null,
    "10": null,
    "si": {
-    "cum": 0.504,
+    "cum": 0.511,
     "vol": 0.1421,
     "months": 34.3
    }
@@ -1661,7 +1661,7 @@ const FUNDS = [
   },
   "cal": {
    "2025": 0.036,
-   "2026": 0.244
+   "2026": 0.2498
   },
   "sectors": [
    [
@@ -1796,30 +1796,30 @@ const FUNDS = [
   "cur": "TWD",
   "inception": "2022-08-24",
   "dataStart": "2022-08-24",
-  "end": "2026-12-01",
+  "end": "2026-12-02",
   "aum": 16408137449,
   "aumCur": "TWD",
   "category": "新台幣平衡型股債混合",
   "risk": "RR3",
   "per": {
    "1": {
-    "ret": 0.0396,
-    "vol": 0.1879,
-    "sharpe": 0.12,
+    "ret": 0.0452,
+    "vol": 0.188,
+    "sharpe": 0.15,
     "rf": 0.017
    },
    "3": {
-    "ret": 0.1946,
-    "vol": 0.1532,
-    "sharpe": 1.16,
+    "ret": 0.1976,
+    "vol": 0.1533,
+    "sharpe": 1.18,
     "rf": 0.0169
    },
    "5": null,
    "10": null,
    "si": {
-    "cum": 1.022,
+    "cum": 1.037,
     "vol": 0.1374,
-    "months": 51.2
+    "months": 51.3
    }
   },
   "mdd3": {
@@ -1838,7 +1838,7 @@ const FUNDS = [
    "2023": 0.1996,
    "2024": 0.2866,
    "2025": 0.2978,
-   "2026": 0.0176
+   "2026": 0.0252
   },
   "sectors": [
    [
@@ -2019,7 +2019,7 @@ const FUNDS = [
   "cur": "TWD",
   "inception": "2026-07-16",
   "dataStart": "2026-07-16",
-  "end": "2026-12-01",
+  "end": "2026-12-02",
   "aum": 37247264365,
   "aumCur": "TWD",
   "category": "新台幣平衡型股債混合",
@@ -2030,9 +2030,9 @@ const FUNDS = [
    "5": null,
    "10": null,
    "si": {
-    "cum": -0.1283,
-    "vol": 0.222,
-    "months": 4.5
+    "cum": -0.1273,
+    "vol": 0.2213,
+    "months": 4.6
    }
   },
   "mdd3": {
@@ -2224,40 +2224,40 @@ const FUNDS = [
   "cur": "USD",
   "inception": "2011-11-18",
   "dataStart": "2012-02-06",
-  "end": "2026-12-02",
+  "end": "2026-12-03",
   "aum": 54125275069,
   "aumCur": "USD",
   "category": "美元平衡型股債混合",
   "risk": "RR3",
   "per": {
    "1": {
-    "ret": 0.0144,
+    "ret": 0.0156,
     "vol": 0.0901,
-    "sharpe": -0.26,
+    "sharpe": -0.25,
     "rf": 0.0382
    },
    "3": {
-    "ret": 0.0874,
+    "ret": 0.0865,
     "vol": 0.0854,
-    "sharpe": 0.51,
+    "sharpe": 0.5,
     "rf": 0.0441
    },
    "5": {
-    "ret": 0.0345,
+    "ret": 0.0349,
     "vol": 0.1049,
     "sharpe": -0.05,
     "rf": 0.0402
    },
    "10": {
-    "ret": 0.0748,
+    "ret": 0.0745,
     "vol": 0.1057,
-    "sharpe": 0.47,
+    "sharpe": 0.46,
     "rf": 0.0255
    },
    "si": {
-    "cum": 1.7221,
+    "cum": 1.7154,
     "vol": 0.096,
-    "months": 177.8
+    "months": 177.9
    }
   },
   "mdd3": {
@@ -2286,7 +2286,7 @@ const FUNDS = [
    "2023": 0.1729,
    "2024": 0.0994,
    "2025": 0.1053,
-   "2026": 0.0134
+   "2026": 0.0109
   },
   "sectors": [
    [
@@ -2474,4 +2474,4 @@ const FUNDS = [
  }
 ];
 
-const CORR = {"franklin":{"franklin":1,"schroder":0.7,"gaf":0.7,"janus":0.77,"pimco":0.85,"sgehi":0.72,"tw50":0.37,"twhdlv":0.38,"leaders":0.4,"yuantami":null,"allianz":0.65},"schroder":{"franklin":0.7,"schroder":1,"gaf":0.9,"janus":0.74,"pimco":0.82,"sgehi":0.84,"tw50":0.69,"twhdlv":0.56,"leaders":0.63,"yuantami":null,"allianz":0.89},"gaf":{"franklin":0.7,"schroder":0.9,"gaf":1,"janus":0.82,"pimco":0.86,"sgehi":0.9,"tw50":0.63,"twhdlv":0.49,"leaders":0.62,"yuantami":null,"allianz":0.93},"janus":{"franklin":0.77,"schroder":0.74,"gaf":0.82,"janus":1,"pimco":0.91,"sgehi":0.75,"tw50":0.53,"twhdlv":0.38,"leaders":0.61,"yuantami":null,"allianz":0.83},"pimco":{"franklin":0.85,"schroder":0.82,"gaf":0.86,"janus":0.91,"pimco":1,"sgehi":0.83,"tw50":0.57,"twhdlv":0.49,"leaders":0.64,"yuantami":null,"allianz":0.79},"sgehi":{"franklin":0.72,"schroder":0.84,"gaf":0.9,"janus":0.75,"pimco":0.83,"sgehi":1,"tw50":0.62,"twhdlv":0.57,"leaders":0.53,"yuantami":null,"allianz":0.84},"tw50":{"franklin":0.37,"schroder":0.69,"gaf":0.63,"janus":0.53,"pimco":0.57,"sgehi":0.62,"tw50":1,"twhdlv":0.71,"leaders":0.67,"yuantami":null,"allianz":0.68},"twhdlv":{"franklin":0.38,"schroder":0.56,"gaf":0.49,"janus":0.38,"pimco":0.49,"sgehi":0.57,"tw50":0.71,"twhdlv":1,"leaders":0.46,"yuantami":null,"allianz":0.47},"leaders":{"franklin":0.4,"schroder":0.63,"gaf":0.62,"janus":0.61,"pimco":0.64,"sgehi":0.53,"tw50":0.67,"twhdlv":0.46,"leaders":1,"yuantami":null,"allianz":0.62},"yuantami":{"franklin":null,"schroder":null,"gaf":null,"janus":null,"pimco":null,"sgehi":null,"tw50":null,"twhdlv":null,"leaders":null,"yuantami":null,"allianz":null},"allianz":{"franklin":0.65,"schroder":0.89,"gaf":0.93,"janus":0.83,"pimco":0.79,"sgehi":0.84,"tw50":0.68,"twhdlv":0.47,"leaders":0.62,"yuantami":null,"allianz":1}};
+const CORR = {"franklin":{"franklin":1,"schroder":0.7,"gaf":0.7,"janus":0.77,"pimco":0.85,"sgehi":0.72,"tw50":0.37,"twhdlv":0.38,"leaders":0.4,"yuantami":null,"allianz":0.65},"schroder":{"franklin":0.7,"schroder":1,"gaf":0.9,"janus":0.74,"pimco":0.82,"sgehi":0.84,"tw50":0.7,"twhdlv":0.56,"leaders":0.63,"yuantami":null,"allianz":0.89},"gaf":{"franklin":0.7,"schroder":0.9,"gaf":1,"janus":0.82,"pimco":0.86,"sgehi":0.9,"tw50":0.64,"twhdlv":0.49,"leaders":0.62,"yuantami":null,"allianz":0.94},"janus":{"franklin":0.77,"schroder":0.74,"gaf":0.82,"janus":1,"pimco":0.91,"sgehi":0.75,"tw50":0.53,"twhdlv":0.38,"leaders":0.6,"yuantami":null,"allianz":0.83},"pimco":{"franklin":0.85,"schroder":0.82,"gaf":0.86,"janus":0.91,"pimco":1,"sgehi":0.83,"tw50":0.57,"twhdlv":0.49,"leaders":0.64,"yuantami":null,"allianz":0.79},"sgehi":{"franklin":0.72,"schroder":0.84,"gaf":0.9,"janus":0.75,"pimco":0.83,"sgehi":1,"tw50":0.62,"twhdlv":0.58,"leaders":0.53,"yuantami":null,"allianz":0.84},"tw50":{"franklin":0.37,"schroder":0.7,"gaf":0.64,"janus":0.53,"pimco":0.57,"sgehi":0.62,"tw50":1,"twhdlv":0.71,"leaders":0.67,"yuantami":null,"allianz":0.68},"twhdlv":{"franklin":0.38,"schroder":0.56,"gaf":0.49,"janus":0.38,"pimco":0.49,"sgehi":0.58,"tw50":0.71,"twhdlv":1,"leaders":0.46,"yuantami":null,"allianz":0.47},"leaders":{"franklin":0.4,"schroder":0.63,"gaf":0.62,"janus":0.6,"pimco":0.64,"sgehi":0.53,"tw50":0.67,"twhdlv":0.46,"leaders":1,"yuantami":null,"allianz":0.62},"yuantami":{"franklin":null,"schroder":null,"gaf":null,"janus":null,"pimco":null,"sgehi":null,"tw50":null,"twhdlv":null,"leaders":null,"yuantami":null,"allianz":null},"allianz":{"franklin":0.65,"schroder":0.89,"gaf":0.94,"janus":0.83,"pimco":0.79,"sgehi":0.84,"tw50":0.68,"twhdlv":0.47,"leaders":0.62,"yuantami":null,"allianz":1}};
