@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>配息級別質押試算｜十一檔基金比較</title>
+  <meta name="description" content="以十一檔基金的配息級別試算質押借款：加權補倉／平倉維持率、可承受跌幅、預期配息與借款利息、配息來自本金的比例，以及組合資產透視。">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/style.css?v=7">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="wrap">
+    <div class="hero">
+      <h1>配息級別質押借款試算</h1>
+      <p>勾選有興趣的基金、輸入持有市值與借款條件，即時算出維持率、加權補倉／平倉線、資產還能跌多少，以及整個組合的資產透視。本頁以<strong>配息級別</strong>試算（元大全球優質龍頭、元大台灣50 連結維持不配息級別），預期年配息率每天隨淨值與最新配息自動更新；累積級別請看<a href="loan.html">質押借款試算</a>。所有數字只存在你的瀏覽器裡，不會上傳。</p>
+      <div class="toc">
+        <a href="#input">輸入持有與借款</a><a href="#risk">維持率與可承受跌幅</a><a href="#scenario">虧損情境試算</a>
+        <a href="#income">預期配息與利息</a><a href="#principal">配息來自本金的比例</a><a href="#mix">組合資產透視</a><a href="#top20">前二十大持股</a>
+      </div>
+    </div>
+
+    <section id="input">
+      <h2>1. 輸入持有與借款</h2>
+      <div class="panel picker" id="picker">
+        <div class="picker-head"><b>選擇要試算的基金</b><span class="note" id="picker-count"></span><span class="picker-btns"><button class="chip" data-all="1">全選</button><button class="chip" data-all="0">全不選</button></span></div>
+        <div class="filters" id="picker-chips" style="margin:0"></div>
+        <p class="note" style="margin:8px 0 0">下方所有試算只計入勾選的基金；取消勾選的基金不列入，但已輸入的金額會保留，重新勾選即可恢復。</p>
+      </div>
+      <p class="lead">金額單位為<strong>新台幣萬元</strong>。外幣基金請以目前新台幣市值輸入。預期年配息率預設帶入<strong>近 12 個月配息率平均</strong>（每一期配息 ÷ 除息日淨值 × 年配息次數，再取平均），可直接改寫。</p>
+      <div class="table-scroll">
+        <table class="input-table">
+          <thead><tr><th>基金</th><th>風險等級</th><th>計價</th><th>持有市值（萬元）</th><th>占比</th><th>預期年配息率（%）</th><th>最近一次配息年化<span class="sub">滑過看近 12 個月各期</span></th></tr></thead>
+          <tbody id="hold-body"></tbody>
+          <tfoot><tr><td><b>合計</b></td><td></td><td></td><td id="sum-cell"></td><td>100%</td><td id="exp-cell"></td><td></td></tr></tfoot>
+        </table>
+      </div>
+      <p class="note" style="margin-top:10px">配息率以 <span id="div-asof"></span> 的淨值與截至當日的配息紀錄計算，每天自動更新。<span id="div-thin"></span></p>
+
+      <div class="form-grid">
+        <label class="field"><span>目前借款金額（萬元）</span><input type="number" id="loan" min="0" step="1" placeholder="例如 500"></label>
+        <label class="field"><span>借款年利率（%）</span><input type="number" id="rate" min="0" step="0.01" placeholder="例如 2.5"></label>
+        <label class="field"><span>可借成數上限（占組合淨值 %）</span><input type="number" id="ltv" min="0" max="100" step="1"></label>
+        <div class="field btns"><button class="chip" id="reset">清空重填</button></div>
+      </div>
+
+      <details class="panel settings" id="settings">
+        <summary><b>維持率門檻設定</b>（已依銀行通知表帶入，可修改）</summary>
+        <div class="table-scroll" style="box-shadow:none;margin-top:10px">
+          <table>
+            <thead><tr><th>借貸成數組別</th><th>適用基金</th><th>接近補倉水準<span class="sub">將屆通知客戶</span></th><th>補倉通知<span class="sub">通知客戶</span></th><th>平倉通知<span class="sub">處分</span></th></tr></thead>
+            <tbody>
+              <tr><td>7 ＜ X ≦ 8 成</td><td style="text-align:left">RR1～RR3（第 1～6、9～11 檔）</td><td><input type="number" id="a3" step="1"> %</td><td><input type="number" id="c3" step="1"> %</td><td><input type="number" id="l3" step="1"> %</td></tr>
+              <tr><td>6 ＜ X ≦ 7 成</td><td style="text-align:left">RR4 以上（第 7、8 檔）</td><td><input type="number" id="a4" step="1"> %</td><td><input type="number" id="c4" step="1"> %</td><td><input type="number" id="l4" step="1"> %</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">表格中的維持率皆為「低於」該數值時觸發。RR3、RR4 各半時，加權後為接近補倉 131%、補倉 125%、平倉 115%。</p>
+        <p class="caveat">銀行通知表另有 5 ＜ X ≦ 6 成一組（160%／150%／130%），本站十一檔不適用故未列入；若銀行調整基金的借貸成數組別，請改用對應數字。</p>
+      </details>
+    </section>
+
+    <section id="risk">
+      <h2>2. 維持率與可承受跌幅</h2>
+      <p class="lead">維持率 ＝ 擔保基金市值 ÷ 借款金額。接近補倉、補倉、平倉門檻依 RR3 與 RR4 基金的市值比例加權。</p>
+      <div class="kpi-row" id="kpis"></div>
+      <div class="panel" style="margin-top:14px">
+        <h3>維持率位置</h3>
+        <div id="gauge"></div>
+      </div>
+      <div class="table-scroll" style="margin-top:14px"><table id="drop-table"></table></div>
+      <p class="note">「全部資產同步下跌」假設勾選的基金一起跌同樣比例；「只有匯率下跌」假設基金原幣淨值不變，只有美元計價基金（第 1～6、11 檔）因新台幣升值而縮水。</p>
+      <ul class="caveat">
+        <li>實際上各基金跌幅不同：台股 ETF 連結（RR4）波動遠大於其他基金，若台股單獨重挫，RR4 占比下降會讓加權門檻也跟著下降，實際跌幅門檻會與表中不同。可用下方情境試算或改輸入市值來模擬。</li>
+        <li>元大全球優質龍頭平衡、元大優質收益成長多重資產雖為新台幣計價，但資產多在海外，新台幣升值時淨值同樣會下跌；本表「只有匯率下跌」未計入這部分，會略為高估可承受的匯率跌幅。</li>
+        <li>銀行以其每日估價的基金淨值計算維持率，境外基金淨值通常晚 1～2 個營業日公布，實際被通知的時點可能落後市場變化。借款金額未含應計利息。</li>
+        <li>可借額度以「組合淨值 × 可借成數上限」簡化計算；銀行也可能依各基金借貸成數（如 8 成、7 成）分別核算，或另有單一標的集中度限制。</li>
+      </ul>
+    </section>
+
+    <section id="scenario">
+      <h2>3. 虧損情境試算</h2>
+      <p class="lead">拉動或直接輸入：資產虧損套用到全部基金，匯率虧損只套用到美元計價基金（兩者相乘）。</p>
+      <div class="panel">
+        <div class="slider-row">
+          <label for="lossR">資產虧損</label>
+          <input type="range" id="lossR" min="0" max="70" step="0.5">
+          <span><input type="number" id="lossN" min="0" max="100" step="0.5"> %</span>
+        </div>
+        <div class="slider-row">
+          <label for="fxR">匯率虧損</label>
+          <input type="range" id="fxR" min="0" max="30" step="0.5">
+          <span><input type="number" id="fxN" min="0" max="100" step="0.5"> %</span>
+        </div>
+        <div class="kpi-row" id="scn-kpis" style="margin-top:12px"></div>
+        <div id="scn-gauge" style="margin-top:12px"></div>
+      </div>
+      <div class="panel" style="margin-top:14px">
+        <h3>維持率對照表（資產虧損 × 匯率虧損）</h3>
+        <div class="legend"><span><i style="background:var(--ok-bg)"></i>✓ 正常</span><span><i style="background:var(--warn-bg)"></i>◐ 接近補倉</span><span><i style="background:var(--call-bg)"></i>⚠ 補倉通知</span><span><i style="background:var(--liq-bg)"></i>✕ 平倉通知</span></div>
+        <div class="table-scroll" style="box-shadow:none"><table id="grid" class="matrix"></table></div>
+        <p class="note">表內數字為該情境下的維持率；粗框為目前拉吧所在位置附近的格子。</p>
+        <p class="caveat">資產虧損與匯率虧損以相乘方式合併（例如資產 −10%、匯率 −5%，美元基金合計約 −14.5%）；資產虧損假設勾選的基金同幅度下跌。</p>
+      </div>
+    </section>
+
+    <section id="income">
+      <h2>4. 預期配息與借款利息</h2>
+      <p class="lead">配息級別會實際發出現金。這裡以「持有市值 × 預期年配息率」估算一年可領到的配息，和借款利息比較，看配息夠不夠付利息、還剩多少現金。</p>
+      <div class="kpi-row" id="income-kpis"></div>
+      <div class="panel" style="margin-top:14px"><h3>各基金預期年配息（萬元）</h3><div class="chart-box short"><canvas id="c-income"></canvas></div></div>
+      <ul class="caveat">
+        <li>預期年配息率是過去 12 個月的平均，不是保證：基金公司可隨時調整每單位配息；「月配固定」類級別的配息金額較穩定，但淨值下跌時換算的配息率會上升、淨值上漲時會下降。</li>
+        <li>元大全球優質龍頭 A、元大台灣50 連結 A 是不配息級別，配息率為 0，只提供擔保品價值；元大高股息低波動 B 為季配，各季金額差異大。</li>
+        <li>配息未扣稅負與銀行信託管理費，也未計入匯率變動（美元配息換回新台幣的金額會隨匯率變動）；借款利息以單利、全年固定利率估算。</li>
+        <li>配息發出後淨值會同步下降（除息），擔保品市值與維持率也會跟著下降；若配息大於基金實際賺到的報酬，擔保品市值會逐年縮水，請搭配下一節一起看。</li>
+      </ul>
+    </section>
+
+    <section id="principal">
+      <h2>5. 預估配息來自本金的比例</h2>
+      <p class="lead">配息率高於基金實際賺到的總報酬時，差額等於把自己的本金發回來。這裡用兩種方法估計：<strong>歷史報酬法</strong>以配息級別過去的含息總報酬當作基金賺到的報酬；<strong>保守假設法</strong>依資產配置套用較保守的長期報酬假設。來自本金占配息 ＝（配息率 − 總報酬）÷ 配息率，總報酬為負時視為全部來自本金。</p>
+      <div class="filters">
+        <span class="label">歷史含息總報酬期間</span>
+        <button class="chip" data-basis="1">近 1 年年化</button>
+        <button class="chip" data-basis="3">近 3 年年化</button>
+        <button class="chip on" data-basis="5">近 5 年年化</button>
+        <span class="note">配息級別成立不夠久時改用本站累積級別的同期間報酬，再不足用較短期間。</span>
+      </div>
+      <div class="kpi-row" id="prin-kpis"></div>
+      <div class="table-scroll" style="margin-top:14px"><table id="prin-table"></table></div>
+      <details class="panel settings" style="margin-top:14px">
+        <summary><b>保守長期報酬假設</b>（每年 %，可修改）</summary>
+        <div class="form-grid" style="margin-top:10px">
+          <label class="field"><span>美國／全球股票</span><input type="number" id="as-eq" step="0.1"></label>
+          <label class="field"><span>台灣股票</span><input type="number" id="as-tw" step="0.1"></label>
+          <label class="field"><span>非投資等級債、可轉債／ELN</span><input type="number" id="as-hy" step="0.1"></label>
+          <label class="field"><span>投資等級債與公債</span><input type="number" id="as-ig" step="0.1"></label>
+          <label class="field"><span>現金</span><input type="number" id="as-cash" step="0.1"></label>
+          <label class="field"><span>原物料相關</span><input type="number" id="as-cmd" step="0.1"></label>
+        </div>
+        <p class="note">每檔基金的保守預期總報酬 ＝ 各類資產比重 × 上列假設報酬的加總 − 內扣費用。債券中非投資等級的比重取自月報；月報沒有揭露信評的基金（施羅德、貝萊德環球資產配置）以債券的一半估計。</p>
+      </details>
+      <ul class="caveat">
+        <li>這是「經濟上」的估計，和基金公司公告的配息組成不同：公告的本金比例依會計定義（可分配淨利益以外的部分都算本金，已實現資本利得的歸類各家不一），最右欄列出近 12 個月有揭露期數的平均供對照；顯示 0% 也可能只是該期沒有揭露。</li>
+        <li>歷史報酬法受期間影響很大：近 3 年是多頭，會低估來自本金的比例；近 5 年包含 2022 年股債雙跌，較接近完整循環。過去績效不代表未來。</li>
+        <li>元大優質收益成長成立未滿 1 年、沒有歷史報酬，歷史報酬法以保守假設代入；台股兩檔連結基金近年報酬特別高，直接沿用會高估。</li>
+        <li>組合合計是把各基金「來自本金的配息金額」相加後除以總配息，不配息基金的淨值成長不會拿來抵銷；「組合淨值預估年變化」則是整個組合的總報酬減配息率，兩者可一起參考。</li>
+      </ul>
+    </section>
+
+    <section id="mix">
+      <h2>6. 組合資產透視</h2>
+      <p class="lead">把每檔基金的最新月報資料，依你輸入的市值加權合併。比例皆以「整個組合 = 100%」計，產業分布則以「組合中的股票部位 = 100%」計。</p>
+      <div class="panel"><h3>基金權重</h3><div id="weights"></div></div>
+      <div class="two-col" style="margin-top:14px">
+        <div class="panel"><h3>股債比分配</h3><div id="mix-alloc"></div></div>
+        <div class="panel"><h3>持有債券評等比例</h3><div id="mix-credit"></div></div>
+        <div class="panel"><h3>持有資產產業分布（股票部位 = 100%）</h3><div id="mix-sector"></div></div>
+        <div class="panel"><h3>持有資產國家比例</h3><div id="mix-country"></div></div>
+      </div>
+      <ul class="caveat">
+        <li>各基金資料來自 2026 年 9～10 月月報，日期不完全一致，基金經理人可能已調整配置。</li>
+        <li>國家分類混用：部分基金為國家別，部分只有 Morningstar 區域（如「歐元區」、「已開發亞洲」），無法再細分到國家。</li>
+        <li>產業分布以各基金股票部位（含股票型 ETF）換算，可轉債、股票連結票據的標的產業未計入。</li>
+        <li>PIMCO 收益增長以淨曝險併入（股票 64.5%、債券 35.5%）；它用期貨放大債券曝險，總曝險約 119%，實際利率風險比淨配置看起來高一些。</li>
+      </ul>
+    </section>
+
+    <section id="top20">
+      <h2>7. 前二十大持有標的</h2>
+      <p class="lead">把各基金公布的主要持股（多為前十大，ETF 連結基金已透視母 ETF）依發行人合併。因為每檔只揭露部分持股，實際比例可能更高。</p>
+      <div class="table-scroll"><table id="top-table"></table></div>
+      <ul class="caveat">
+        <li>多數基金只公布前十大持股，第十一大以後的部位無法納入，所以各標的實際比例只會更高，排名也可能改變。</li>
+        <li>同一發行人的股票與債券合併計算（例如 Alphabet 的股票與公司債）；富蘭克林的股票連結票據以連結標的公司計。</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+  <div id="tip"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/common.js?v=11"></script>
+  <script>window.LOAN_MODE = "div";</script>
+  <script src="js/loan.js?v=5"></script>
+</body>
+</html>

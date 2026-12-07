@@ -14,7 +14,7 @@
   <main class="wrap">
     <div class="hero">
       <h1>基金質押借款試算</h1>
-      <p>輸入各基金持有市值與借款條件，即時算出維持率、加權補倉／平倉線、資產還能跌多少，以及整個組合的資產透視。所有數字只存在你的瀏覽器裡，不會上傳。</p>
+      <p>勾選有興趣的基金、輸入持有市值與借款條件，即時算出維持率、加權補倉／平倉線、資產還能跌多少，以及整個組合的資產透視。本頁以<strong>累積（不配息）級別</strong>試算；配息級別請看<a href="loan-div.html">配息級別質押試算</a>。所有數字只存在你的瀏覽器裡，不會上傳。</p>
       <div class="toc">
         <a href="#input">輸入持有與借款</a><a href="#risk">維持率與可承受跌幅</a><a href="#scenario">虧損情境試算</a>
         <a href="#income">預期收益與利息</a><a href="#mix">組合資產透視</a><a href="#top20">前二十大持股</a>
@@ -23,6 +23,11 @@
 
     <section id="input">
       <h2>1. 輸入持有與借款</h2>
+      <div class="panel picker" id="picker">
+        <div class="picker-head"><b>選擇要試算的基金</b><span class="note" id="picker-count"></span><span class="picker-btns"><button class="chip" data-all="1">全選</button><button class="chip" data-all="0">全不選</button></span></div>
+        <div class="filters" id="picker-chips" style="margin:0"></div>
+        <p class="note" style="margin:8px 0 0">下方所有試算只計入勾選的基金；取消勾選的基金不列入，但已輸入的金額會保留，重新勾選即可恢復。</p>
+      </div>
       <p class="lead">金額單位為<strong>新台幣萬元</strong>。外幣基金請以目前新台幣市值輸入。預期年報酬預設帶入歷史年化報酬，可直接改寫。</p>
       <div class="table-scroll">
         <table class="input-table">
@@ -72,7 +77,7 @@
         <div id="gauge"></div>
       </div>
       <div class="table-scroll" style="margin-top:14px"><table id="drop-table"></table></div>
-      <p class="note">「全部資產同步下跌」假設十一檔一起跌同樣比例；「只有匯率下跌」假設基金原幣淨值不變，只有美元計價基金（第 1～6、11 檔）因新台幣升值而縮水。</p>
+      <p class="note">「全部資產同步下跌」假設勾選的基金一起跌同樣比例；「只有匯率下跌」假設基金原幣淨值不變，只有美元計價基金（第 1～6、11 檔）因新台幣升值而縮水。</p>
       <ul class="caveat">
         <li>實際上各基金跌幅不同：台股 ETF 連結（RR4）波動遠大於其他基金，若台股單獨重挫，RR4 占比下降會讓加權門檻也跟著下降，實際跌幅門檻會與表中不同。可用下方情境試算或改輸入市值來模擬。</li>
         <li>元大全球優質龍頭平衡、元大優質收益成長多重資產雖為新台幣計價，但資產多在海外，新台幣升值時淨值同樣會下跌；本表「只有匯率下跌」未計入這部分，會略為高估可承受的匯率跌幅。</li>
@@ -103,7 +108,7 @@
         <div class="legend"><span><i style="background:var(--ok-bg)"></i>✓ 正常</span><span><i style="background:var(--warn-bg)"></i>◐ 接近補倉</span><span><i style="background:var(--call-bg)"></i>⚠ 補倉通知</span><span><i style="background:var(--liq-bg)"></i>✕ 平倉通知</span></div>
         <div class="table-scroll" style="box-shadow:none"><table id="grid" class="matrix"></table></div>
         <p class="note">表內數字為該情境下的維持率；粗框為目前拉吧所在位置附近的格子。</p>
-        <p class="caveat">資產虧損與匯率虧損以相乘方式合併（例如資產 −10%、匯率 −5%，美元基金合計約 −14.5%）；資產虧損假設十一檔同幅度下跌。</p>
+        <p class="caveat">資產虧損與匯率虧損以相乘方式合併（例如資產 −10%、匯率 −5%，美元基金合計約 −14.5%）；資產虧損假設勾選的基金同幅度下跌。</p>
       </div>
     </section>
 
@@ -153,8 +158,8 @@
   <div id="tip"></div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="js/data.js?v=13"></script>
-  <script src="js/common.js?v=10"></script>
-  <script src="js/loan.js?v=4"></script>
+  <script src="js/data.js?v=14"></script>
+  <script src="js/common.js?v=11"></script>
+  <script src="js/loan.js?v=5"></script>
 </body>
 </html>

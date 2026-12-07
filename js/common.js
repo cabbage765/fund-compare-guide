@@ -131,6 +131,7 @@ function renderChrome(active) {
     ["funds.html", "個別基金"],
     ["news.html", "最新消息"],
     ["loan.html", "質押借款試算"],
+    ["loan-div.html", "配息級別質押試算"],
     ["method.html", "計算方式與資料來源"],
   ];
   document.getElementById("site-header").innerHTML = `

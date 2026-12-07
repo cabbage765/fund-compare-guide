@@ -1,6 +1,8 @@
-// 質押借款試算
+// 質押借款試算（loan.html：累積級別、預期年報酬；loan-div.html：配息級別、預期年配息率）
+// 兩頁共用這支程式，loan-div.html 會先設定 window.LOAN_MODE = "div"
 
-renderChrome("loan.html");
+const DIVMODE = window.LOAN_MODE === "div";
+renderChrome(DIVMODE ? "loan-div.html" : "loan.html");
 
 // 第 7、8 檔（台股 ETF 連結）為 RR4，其餘為 RR3
 const RR4 = new Set(["tw50", "twhdlv"]);
@@ -11,14 +13,21 @@ const OLD_SAMPLES = [
   { franklin: 150, schroder: 100, gaf: 150, janus: 150, tw50: 200, twhdlv: 100, leaders: 50, sgehi: 100 },
   { franklin: 100, schroder: 100, gaf: 100, janus: 100, pimco: 100, sgehi: 100, tw50: 150, twhdlv: 100, leaders: 50, yuantami: 100 },
 ];
-const STORE = "fund-loan-v1";
+const STORE = DIVMODE ? "fund-loan-div-v1" : "fund-loan-v1";
+// 配本金分析的保守長期報酬假設（%／年），可在頁面上修改
+const ASSUME = { eq: 7, tw: 8, hy: 6, ig: 4.5, cash: 3, cmd: 4 };
 
-const st = { ...DEFAULTS, hold: {}, exp: {} };
+const st = { ...DEFAULTS, hold: {}, exp: {}, hide: [], as: { ...ASSUME } };
 try { Object.assign(st, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch (e) { /* 無法讀取時用預設值 */ }
+st.as = { ...ASSUME, ...(st.as || {}) };
+// 基金開關：只試算勾選的基金（記住「關掉」的，之後新增的基金預設會顯示）
+const hidden = new Set((Array.isArray(st.hide) ? st.hide : []).filter(k => fundByKey[k]));
+let ACT = FUNDS.filter(f => !hidden.has(f.key));
+const H = f => hidden.has(f.key) ? 0 : (st.hold[f.key] || 0); // 沒勾選的基金不計入，但保留已輸入的金額
 const sameHold = (a, b) => FUNDS.every(f => (a[f.key] || 0) === (b[f.key] || 0));
 if (st.loan === 500 && OLD_SAMPLES.some(x => sameHold(st.hold, x))) Object.assign(st, { hold: {}, loan: 0, rate: 0 });
 const blank = v => v ? v : ""; // 0 顯示為空白，讓欄位維持未填狀態
-const save = () => { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { /* 私密模式等情況略過 */ } };
+const save = () => { st.hide = [...hidden]; try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) { /* 私密模式等情況略過 */ } };
 
 const wan = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toLocaleString(undefined, { minimumFractionDigits: d, maximumFractionDigits: d }) + " 萬";
 const p1 = x => isFinite(x) ? (x * 100).toFixed(1) + "%" : "—";
@@ -30,23 +39,67 @@ function histReturn(f, basis) {
   for (const n of [1, 3, 5, 10]) if (f.per[n]) return f.per[n].ret;
   return null; // 成立未滿 1 年，沒有可帶入的歷史報酬
 }
+// 配息級別的含息總報酬（配息再投入）；該級別成立不夠久時改用本站累積級別的同期間報酬
+function divReturn(f, basis) {
+  const d = DIV[f.key], pick = n => d.tr[n] != null ? { r: d.tr[n], n, src: d.id ? "配息級別" : "不配息級別" } : f.per[n] ? { r: f.per[n].ret, n, src: d.id ? "累積級別" : "不配息級別" } : null;
+  for (const n of [5, 3, 1].filter(n => n <= basis)) { const x = pick(n); if (x) return x; }
+  for (const n of [1, 3, 5]) { const x = pick(n); if (x) return x; }
+  return null; // 成立未滿 1 年
+}
+// 保守長期報酬假設：依月報的資產配置套用各類資產的假設報酬，再扣內扣費用
+function consReturn(f) {
+  const a = st.as, sum = f.alloc.reduce((s, x) => s + x[1], 0) || 100, g = re => f.alloc.filter(x => re.test(x[0])).reduce((s, x) => s + x[1], 0) / sum * 100;
+  const eq = g(/^股票/), conv = g(/可轉債/), bond = g(/^債券/), cmd = g(/原物料/), cash = 100 - eq - conv - bond - cmd;
+  const cs = f.countries.reduce((s, x) => s + x[1], 0) || 100, tw = Math.min(eq, (f.countries.find(x => x[0] === "台灣") || [0, 0])[1] / cs * 100);
+  // 債券中非投資等級的部分：有揭露就用揭露數字；完全沒揭露信評的以一半估計
+  const c = f.credit;
+  const hy = c.kind === "none" ? bond / 2 : Math.min(bond, c.items.filter(x => /非投資|^Ba$|^B$/.test(x[0]) && !/可轉債/.test(x[0])).reduce((s, x) => s + x[1], 0));
+  return ((eq - tw) * a.eq + tw * a.tw + conv * a.hy + hy * a.hy + (bond - hy) * a.ig + cmd * a.cmd + cash * a.cash) / 100 - f.fee.total;
+}
 function expOf(f) {
   if (st.exp[f.key] != null) return st.exp[f.key];
+  if (DIVMODE) return Math.round(DIV[f.key].avg12 * 10000) / 100; // 近 12 個月每期年化配息率的平均
   const h = histReturn(f, st.basis);
   return h == null ? 0 : Math.round(h * 1000) / 10;
 }
 
 // ---------- 輸入表 ----------
-document.getElementById("hold-body").innerHTML = FUNDS.map(f => `<tr>
-  <td class="fund">${fundLink(f, f.no + ". " + f.short)}</td>
+const $ = id => document.getElementById(id);
+function drawPicker() {
+  $("picker-chips").innerHTML = FUNDS.map(f => `<button class="chip fund-chip ${hidden.has(f.key) ? "" : "on"}" data-k="${f.key}" aria-pressed="${!hidden.has(f.key)}"><span class="dot" style="--c:${color(f)}"></span>${f.no}. ${f.short}</button>`).join("");
+  $("picker-count").textContent = `目前試算 ${ACT.length}／${FUNDS.length} 檔` + (ACT.length ? "" : "，請至少選一檔");
+}
+function drawTable() {
+  $("hold-body").innerHTML = ACT.map(f => {
+    const d = DIVMODE ? DIV[f.key] : null;
+    return `<tr>
+  <td class="fund">${fundLink(f, f.no + ". " + f.short)}${d ? `<span class="sub">${d.cls}</span>` : ""}</td>
   <td><span class="badge ${RR4.has(f.key) ? "rr4" : ""}">${RR4.has(f.key) ? "RR4" : "RR3"}</span></td>
   <td>${f.cur === "USD" ? "美元" : "新台幣"}</td>
   <td><input type="number" min="0" step="1" data-hold="${f.key}" value="${st.hold[f.key] || ""}" placeholder="0"></td>
   <td id="w-${f.key}"></td>
-  <td><input type="number" step="0.1" data-exp="${f.key}" value="${expOf(f)}"></td>
-</tr>`).join("");
+  <td><input type="number" step="${DIVMODE ? 0.01 : 0.1}" data-exp="${f.key}" value="${expOf(f)}"></td>${d ? `
+  <td ${d.hist.length ? `data-tip="近 12 個月各期配息（除息日｜每單位配息｜年化配息率）<br>${d.hist.map(x => `${ymd(x[0])}｜${x[1]}｜${(x[2] * 100).toFixed(2)}%`).join("<br>")}"` : ""}>${d.freq ? `${(d.yieldNow * 100).toFixed(2)}%<span class="sub">${ymd(d.lastDate)}，${d.freq === 12 ? "月配" : d.freq === 4 ? "季配" : d.freq === 2 ? "半年配" : "年配"}${d.n12 < Math.min(d.freq, 12) ? `，僅 ${d.n12} 期` : ""}</span>` : `<span class="na">不配息</span>`}</td>` : ""}
+</tr>`;
+  }).join("") || `<tr><td class="na" colspan="${DIVMODE ? 7 : 6}">尚未選擇基金，請先在上方勾選。</td></tr>`;
+}
+drawPicker(); drawTable();
+$("picker").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.all != null) FUNDS.forEach(f => b.dataset.all === "1" ? hidden.delete(f.key) : hidden.add(f.key));
+  else if (b.dataset.k) hidden.has(b.dataset.k) ? hidden.delete(b.dataset.k) : hidden.add(b.dataset.k);
+  else return;
+  ACT = FUNDS.filter(f => !hidden.has(f.key));
+  save(); drawPicker(); drawTable(); render();
+});
+if (DIVMODE) for (const k of Object.keys(ASSUME)) $("as-" + k).value = st.as[k];
+if (DIVMODE) {
+  $("div-asof").textContent = ymd(AS_OF.end);
+  // 配息紀錄不足一年的級別，平均配息率的參考性較低
+  const thin = FUNDS.filter(f => DIV[f.key].freq && DIV[f.key].n12 < DIV[f.key].freq);
+  $("div-thin").textContent = thin.length ? thin.map(f => `${f.short}（${DIV[f.key].cls}）近 12 個月只有 ${DIV[f.key].n12} 期配息`).join("、") + "，平均配息率僅供參考。" : "";
+}
 
-const $ = id => document.getElementById(id);
 for (const k of ["ltv", "a3", "c3", "l3", "a4", "c4", "l4"]) $(k).value = st[k];
 $("loan").value = blank(st.loan); $("rate").value = blank(st.rate);
 $("lossR").value = $("lossN").value = st.loss;
@@ -58,24 +111,27 @@ document.addEventListener("input", e => {
   if (t.dataset.hold) st.hold[t.dataset.hold] = Math.max(0, +t.value || 0);
   else if (t.dataset.exp) st.exp[t.dataset.exp] = +t.value || 0;
   else if (["loan", "rate", "ltv", "a3", "c3", "l3", "a4", "c4", "l4"].includes(t.id)) st[t.id] = +t.value || 0;
+  else if (DIVMODE && /^as-/.test(t.id)) st.as[t.id.slice(3)] = +t.value || 0;
   else if (t.id === "lossR" || t.id === "lossN") { st.loss = Math.min(100, Math.max(0, +t.value || 0)); $(t.id === "lossR" ? "lossN" : "lossR").value = st.loss; }
   else if (t.id === "fxR" || t.id === "fxN") { st.fx = Math.min(100, Math.max(0, +t.value || 0)); $(t.id === "fxR" ? "fxN" : "fxR").value = st.fx; }
   else return;
   save(); render();
 });
 document.querySelectorAll("[data-basis]").forEach(b => b.addEventListener("click", () => {
-  st.basis = +b.dataset.basis; st.exp = {};
+  st.basis = +b.dataset.basis;
   document.querySelectorAll("[data-basis]").forEach(x => x.classList.toggle("on", x === b));
-  FUNDS.forEach(f => { document.querySelector(`[data-exp="${f.key}"]`).value = expOf(f); });
+  // 累積級別頁：期間決定帶入的預期報酬；配息級別頁：期間只影響配本金分析用的歷史含息報酬
+  if (!DIVMODE) { st.exp = {}; ACT.forEach(f => { document.querySelector(`[data-exp="${f.key}"]`).value = expOf(f); }); }
   save(); render();
 }));
 $("reset").addEventListener("click", () => {
-  Object.assign(st, { ...DEFAULTS, hold: {}, exp: {} });
-  document.querySelectorAll("[data-hold]").forEach(i => { i.value = ""; });
+  Object.assign(st, { ...DEFAULTS, hold: {}, exp: {}, as: { ...ASSUME } });
+  document.querySelectorAll("[data-basis]").forEach(b => b.classList.toggle("on", +b.dataset.basis === st.basis));
+  if (DIVMODE) for (const k of Object.keys(ASSUME)) $("as-" + k).value = st.as[k];
+  drawTable();
   for (const k of ["ltv", "a3", "c3", "l3", "a4", "c4", "l4"]) $(k).value = st[k];
   $("loan").value = ""; $("rate").value = "";
   $("lossR").value = $("lossN").value = $("fxR").value = $("fxN").value = 0;
-  FUNDS.forEach(f => { document.querySelector(`[data-exp="${f.key}"]`).value = expOf(f); });
   save(); render();
 });
 
@@ -83,8 +139,8 @@ $("reset").addEventListener("click", () => {
 // 情境：資產虧損 loss、匯率虧損 fx（只作用在美元基金），回傳市值、維持率與加權門檻
 function scenario(loss, fx) {
   let A = 0, A4 = 0;
-  for (const f of FUNDS) {
-    const v = (st.hold[f.key] || 0) * (1 - loss) * (f.cur === "USD" ? 1 - fx : 1);
+  for (const f of ACT) {
+    const v = H(f) * (1 - loss) * (f.cur === "USD" ? 1 - fx : 1);
     A += v; if (RR4.has(f.key)) A4 += v;
   }
   const w4 = A > 0 ? A4 / A : 0;
@@ -133,11 +189,11 @@ const tile = (k, v, sub = "", cls = "") => `<div class="tile ${cls}"><span class
 // ---------- 畫面 ----------
 let incomeChart;
 function render() {
-  const total = FUNDS.reduce((s, f) => s + (st.hold[f.key] || 0), 0);
-  const usd = FUNDS.filter(f => f.cur === "USD").reduce((s, f) => s + (st.hold[f.key] || 0), 0);
-  FUNDS.forEach(f => { $("w-" + f.key).textContent = total ? p1((st.hold[f.key] || 0) / total) : "—"; });
+  const total = ACT.reduce((s, f) => s + H(f), 0);
+  const usd = ACT.filter(f => f.cur === "USD").reduce((s, f) => s + H(f), 0);
+  ACT.forEach(f => { $("w-" + f.key).textContent = total ? p1(H(f) / total) : "—"; });
   $("sum-cell").innerHTML = `<b>${wan(total, 0)}</b>`;
-  const expW = total ? FUNDS.reduce((s, f) => s + (st.hold[f.key] || 0) * expOf(f), 0) / total : 0;
+  const expW = total ? ACT.reduce((s, f) => s + H(f) * expOf(f), 0) / total : 0;
   $("exp-cell").innerHTML = `<b>${expW.toFixed(2)}%</b><span class="sub">加權</span>`;
 
   const s0 = scenario(0, 0), L = st.loan, stt = status(s0);
@@ -193,23 +249,62 @@ function render() {
     }).join("")}</tr>`).join("")}</tbody>` : `<tbody><tr><td class="na">請輸入持有市值與借款金額。</td></tr></tbody>`;
 
   // 預期收益與利息
-  const gain = FUNDS.reduce((s, f) => s + (st.hold[f.key] || 0) * expOf(f) / 100, 0);
+  const gain = ACT.reduce((s, f) => s + H(f) * expOf(f) / 100, 0);
   const interest = L * st.rate / 100, equity = total - L;
-  $("income-kpis").innerHTML =
-    tile("預期年收益（淨值增加）", wan(gain), `加權預期報酬 ${expW.toFixed(2)}%`) +
+  $("income-kpis").innerHTML = DIVMODE ?
+    tile("預期年配息（現金）", wan(gain), `加權配息率 ${expW.toFixed(2)}%，每月約 ${wan(gain / 12, 2)}`) +
+    tile("借款年利息", wan(interest), `每月約 ${wan(interest / 12, 2)}`) +
+    tile("配息扣息後淨現金流", wan(gain - interest), `每月約 ${wan((gain - interest) / 12, 2)}`, gain - interest < 0 ? "st-liq" : "st-ok") +
+    tile("配息對利息倍數", interest > 0 ? (gain / interest).toFixed(2) + " 倍" : "—", "低於 1 倍表示配息不夠付利息", interest > 0 && gain < interest ? "st-liq" : "") +
+    tile("自有資金現金殖利率", equity > 0 ? p1((gain - interest) / equity) : "—", `自有資金 ${wan(equity)}`) +
+    tile("損益兩平配息率", total ? p1(interest / total) : "—", "組合配息率至少要這麼高才夠付利息")
+    : tile("預期年收益（淨值增加）", wan(gain), `加權預期報酬 ${expW.toFixed(2)}%`) +
     tile("借款年利息", wan(interest), `每月約 ${wan(interest / 12, 2)}`) +
     tile("扣息後預期淨收益", wan(gain - interest), "", gain - interest < 0 ? "st-liq" : "st-ok") +
     tile("自有資金報酬率", equity > 0 ? p1((gain - interest) / equity) : "—", `自有資金 ${wan(equity)}`) +
     tile("損益兩平報酬率", total ? p1(interest / total) : "—", "組合至少要賺這麼多才夠付利息");
-  const rowsInc = FUNDS.filter(f => st.hold[f.key] > 0);
-  const data = { labels: rowsInc.map(f => f.short), datasets: [{ data: rowsInc.map(f => st.hold[f.key] * expOf(f) / 100), backgroundColor: rowsInc.map(color), borderRadius: 4, barThickness: 16 }] };
+  const rowsInc = ACT.filter(f => H(f) > 0);
+  const data = { labels: rowsInc.map(f => f.short), datasets: [{ data: rowsInc.map(f => H(f) * expOf(f) / 100), backgroundColor: rowsInc.map(color), borderRadius: 4, barThickness: 16 }] };
   if (incomeChart) { incomeChart.data = data; incomeChart.update(); }
   else incomeChart = new Chart($("c-income"), {
     type: "bar", data,
     options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => wan(c.raw, 2) } } }, scales: { x: { title: { display: true, text: "萬元 / 年" } }, y: { grid: { display: false } } } },
   });
 
+  if (DIVMODE) renderPrincipal(total, gain);
   renderMix(total);
+}
+
+// ---------- 預估配息來自本金的比例（配息級別頁）----------
+// 配息率高於基金賺到的總報酬時，差額等於把本金發回來：來自本金的比例＝（配息率 − 總報酬）÷ 配息率
+function renderPrincipal(total, gain) {
+  const rows = ACT.filter(f => H(f) > 0);
+  if (!rows.length) { $("prin-kpis").innerHTML = ""; $("prin-table").innerHTML = `<tbody><tr><td class="na">請先輸入持有市值。</td></tr></tbody>`; return; }
+  const share = (y, r) => y > 0 ? 1 - Math.min(y, Math.max(r, 0)) / y : null;
+  const R = rows.map(f => {
+    const y = expOf(f) / 100, h = divReturn(f, st.basis), c = consReturn(f) / 100, hr = h ? h.r : c; // 沒有歷史報酬時以保守假設代入
+    return { f, v: H(f), y, h, hr, c, sh: share(y, hr), sc: share(y, c), d: DIV[f.key] };
+  });
+  const sum = fn => R.reduce((s, x) => s + x.v * fn(x), 0);
+  const yW = sum(x => x.y) / total, hW = sum(x => x.hr) / total, cW = sum(x => x.c) / total;
+  const ph = sum(x => x.y * (x.sh || 0)), pc = sum(x => x.y * (x.sc || 0)); // 來自本金的配息金額（萬元／年）
+  $("prin-kpis").innerHTML =
+    tile("組合預期配息率", (yW * 100).toFixed(2) + "%", `年配息 ${wan(gain)}`) +
+    tile(`來自本金（歷史報酬法）`, gain ? p1(ph / gain) : "—", `約 ${wan(ph)}／年；非本金 ${wan(gain - ph)}`, ph / gain > 0.5 ? "st-liq" : ph / gain > 0.25 ? "st-warn" : "st-ok") +
+    tile("來自本金（保守假設法）", gain ? p1(pc / gain) : "—", `約 ${wan(pc)}／年；非本金 ${wan(gain - pc)}`, pc / gain > 0.5 ? "st-liq" : pc / gain > 0.25 ? "st-warn" : "st-ok") +
+    tile("組合含息總報酬（歷史）", (hW * 100).toFixed(2) + "%", `近 ${st.basis} 年年化，不足者用較短期間`) +
+    tile("組合預期總報酬（保守）", (cW * 100).toFixed(2) + "%", "依資產配置與下方假設") +
+    tile("組合淨值預估年變化", `${((hW - yW) * 100).toFixed(1)}%／${((cW - yW) * 100).toFixed(1)}%`, "總報酬 − 配息率（歷史／保守）；負值表示本金逐年縮水", cW - yW < 0 ? "st-warn" : "st-ok");
+  const pc0 = x => x == null ? `<td class="na">—</td>` : `<td class="heat" style="${heatBg(x, 1, "235,104,52")}"><b>${(x * 100).toFixed(0)}%</b></td>`;
+  $("prin-table").innerHTML = `<thead><tr class="group"><th></th><th colspan="2">配息</th><th colspan="3">歷史報酬法</th><th colspan="2">保守假設法</th><th></th></tr>
+    <tr><th>基金（級別）</th><th>預期年配息率</th><th>年配息</th><th>含息總報酬</th><th>淨值年變化</th><th>來自本金占配息</th><th>預期總報酬</th><th>來自本金占配息</th><th>基金公司揭露<span class="sub">近 12 個月平均</span></th></tr></thead>
+    <tbody>${R.map(x => `<tr><td class="fund">${fundLink(x.f, x.f.no + ". " + x.f.short)}<span class="sub">${x.d.cls}</span></td>
+      <td>${x.y ? (x.y * 100).toFixed(2) + "%" : `<span class="na">不配息</span>`}</td><td>${wan(x.v * x.y)}</td>
+      <td>${x.h ? `${(x.h.r * 100).toFixed(1)}%<span class="sub">近 ${x.h.n} 年・${x.h.src}</span>` : `<span class="na">成立未滿 1 年</span><span class="sub">以保守假設代入</span>`}</td>
+      <td>${x.h && x.d.px[x.h.n] != null ? (x.d.px[x.h.n] * 100).toFixed(1) + "%" : `<span class="na">—</span>`}</td>${pc0(x.sh)}
+      <td>${(x.c * 100).toFixed(1)}%</td>${pc0(x.sc)}
+      <td>${x.d.capRatio != null ? `${x.d.capRatio.toFixed(0)}%<span class="sub">${x.d.capN} 期</span>` : `<span class="na">—</span>`}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td><b>組合合計</b></td><td><b>${(yW * 100).toFixed(2)}%</b></td><td><b>${wan(gain)}</b></td><td><b>${(hW * 100).toFixed(1)}%</b></td><td></td><td><b>${gain ? p1(ph / gain) : "—"}</b></td><td><b>${(cW * 100).toFixed(1)}%</b></td><td><b>${gain ? p1(pc / gain) : "—"}</b></td><td></td></tr></tfoot>`;
 }
 
 // ---------- 組合透視 ----------
@@ -222,17 +317,17 @@ function barList(items, colorOf, fmt = v => v.toFixed(1) + "%") {
 const sortDesc = o => Object.entries(o).filter(x => x[1] > 0.0001).sort((a, b) => b[1] - a[1]);
 
 function renderMix(total) {
-  const w = f => total ? (st.hold[f.key] || 0) / total : 0;
+  const w = f => total ? H(f) / total : 0;
 
   // 基金權重
-  $("weights").innerHTML = total ? `<div class="stack">${FUNDS.filter(f => w(f) > 0).map(f =>
+  $("weights").innerHTML = total ? `<div class="stack">${ACT.filter(f => w(f) > 0).map(f =>
     `<span style="width:${w(f) * 100}%;background:${color(f)}" data-tip="${f.short}：${p1(w(f))}">${w(f) >= 0.07 ? p1(w(f)) : ""}</span>`).join("")}</div>
-    <div class="legend" style="margin-top:8px">${FUNDS.filter(f => w(f) > 0).map(f => `<span><i style="background:${color(f)}"></i>${f.short} ${p1(w(f))}</span>`).join("")}</div>` : `<p class="note">請先輸入持有市值。</p>`;
+    <div class="legend" style="margin-top:8px">${ACT.filter(f => w(f) > 0).map(f => `<span><i style="background:${color(f)}"></i>${f.short} ${p1(w(f))}</span>`).join("")}</div>` : `<p class="note">請先輸入持有市值。</p>`;
 
   // 股債比：可轉債與股票連結票據另列；現金類合併
   const allocName = k => /現金|短天期/.test(k) ? "現金（含衍生性商品）" : /可轉債/.test(k) ? "可轉債／股票連結票據" : /ETF/.test(k) ? "股票" : k;
   const alloc = {};
-  FUNDS.forEach(f => {
+  ACT.forEach(f => {
     const sum = f.alloc.reduce((s, x) => s + x[1], 0);
     f.alloc.forEach(([k, v]) => { const n = allocName(k); alloc[n] = (alloc[n] || 0) + w(f) * v / sum * 100; });
   });
@@ -242,7 +337,7 @@ function renderMix(total) {
   // 債券評等：歸成投資等級／非投資等級／未評等／未揭露
   const credit = {};
   const add = (k, v, f) => { credit[k] = credit[k] || { v: 0, by: {} }; credit[k].v += v; credit[k].by[f.short] = (credit[k].by[f.short] || 0) + v; };
-  FUNDS.forEach(f => {
+  ACT.forEach(f => {
     const c = f.credit, ww = w(f);
     if (!ww || c.kind === "na") return;
     if (c.kind === "none") { const b = f.alloc.find(x => x[0] === "債券"); if (b) add("未揭露信評", ww * b[1], f); return; }
@@ -258,7 +353,7 @@ function renderMix(total) {
 
   // 產業：各基金股票部位 × 產業比重
   const sec = {}; let eq = 0;
-  FUNDS.forEach(f => {
+  ACT.forEach(f => {
     const e = f.alloc.filter(x => /^股票/.test(x[0])).reduce((s, x) => s + x[1], 0) / 100 * w(f);
     eq += e;
     f.sectors.forEach(([k, v]) => { sec[k] = (sec[k] || 0) + e * v; });
@@ -268,7 +363,7 @@ function renderMix(total) {
 
   // 國家：各基金國家分布換算 100% 後加權
   const ctry = {};
-  FUNDS.forEach(f => {
+  ACT.forEach(f => {
     const sum = f.countries.reduce((s, x) => s + x[1], 0);
     f.countries.forEach(([k, v]) => { const g = countryGroup(k); ctry[g] = (ctry[g] || 0) + w(f) * v / sum * 100; });
   });
@@ -277,7 +372,7 @@ function renderMix(total) {
 
   // 前二十大
   const hold = {};
-  FUNDS.forEach(f => f.holdings.forEach(([k, v]) => {
+  ACT.forEach(f => f.holdings.forEach(([k, v]) => {
     const n = issuer(k);
     hold[n] = hold[n] || { v: 0, by: [] };
     hold[n].v += w(f) * v;

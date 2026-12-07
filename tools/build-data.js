@@ -346,12 +346,48 @@ const FUNDS = ORDER.map((key, i) => {
     sectors: sectors(key), ...q,
   };
 });
+// ---------- 配息級別（配息質押試算用）----------
+// 預期年配息率＝近 12 個月每一期「配息 ÷ 除息日淨值 × 年配息次數」的平均；含息報酬以配息再投入計算
+const DIV_CLASSES = require("./div-classes.js");
+const dayTW = t => new Date((t + 8 * 3600) * 1000).toISOString().slice(0, 10);
+const DIV = {};
+for (const key of ORDER) {
+  const c = DIV_CLASSES[key];
+  if (!c.id) { DIV[key] = { cls: c.cls, id: null, freq: 0, n12: 0, avg12: 0, yieldNow: 0, ttm: 0, tr: {}, px: {}, hist: [] }; continue; }
+  const d = JSON.parse(fs.readFileSync(`raw/div_${key}.json`));
+  const s = d.tradeDate.map((t, i) => [dayTW(t), d.nav[i]]).filter(x => x[1] != null).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  const dv = d.divs.map(x => ({ d: dayTW(x.excludingDate), v: +x.totalDistribution, cap: x.distributeCapitalRatio == null ? null : +x.distributeCapitalRatio })).filter(x => x.v > 0).sort((a, b) => a.d < b.d ? -1 : 1);
+  let units = 1, j = 0; const tr = [];
+  for (const [dt, v] of s) { while (j < dv.length && dv[j].d <= dt) { units *= 1 + dv[j].v / v; j++; } tr.push([dt, v * units, v]); }
+  const end = tr.at(-1);
+  const at = n => { const t = new Date(end[0]); t.setFullYear(t.getFullYear() - n); const ds = t.toISOString().slice(0, 10); const i = tr.findIndex(x => x[0] > ds) - 1; return i >= 0 ? tr[i] : null; };
+  const ann = (n, idx) => { const a = at(n); return a ? r4(Math.pow(end[idx] / a[idx], 1 / n) - 1) : null; };
+  const cut = new Date(new Date(end[0]).getTime() - 365 * 864e5).toISOString().slice(0, 10);
+  const last12 = dv.filter(x => x.d > cut);
+  // 年配息次數：由最近幾次配息的間隔中位數判斷（剛開始配息的級別預設為月配）
+  const gaps = dv.slice(-7).map((x, i, a) => i ? (new Date(x.d) - new Date(a[i - 1].d)) / 864e5 : null).filter(x => x != null).sort((a, b) => a - b);
+  const g = gaps.length ? gaps[gaps.length >> 1] : null;
+  const freq = g == null ? (dv.length ? 12 : 0) : g < 45 ? 12 : g < 135 ? 4 : g < 270 ? 2 : 1;
+  const navAt = dt => { let v = s[0][1]; for (const x of s) { if (x[0] > dt) break; v = x[1]; } return v; };
+  const hist = last12.map(x => [x.d, x.v, r4(x.v / navAt(x.d) * freq), x.cap]);
+  const lastD = dv.at(-1), caps = last12.filter(x => x.cap != null);
+  DIV[key] = {
+    cls: c.cls, id: c.id, end: end[0], nav: end[2], start: s[0][0], freq, n12: last12.length,
+    lastDiv: lastD ? lastD.v : null, lastDate: lastD ? lastD.d : null,
+    yieldNow: lastD ? r4(lastD.v * freq / end[2]) : 0,
+    avg12: hist.length ? r4(hist.reduce((a, x) => a + x[2], 0) / hist.length) : 0,
+    ttm: r4(last12.reduce((a, x) => a + x.v, 0) / end[2]),
+    // 基金公司揭露的「配息來自本金」比例（近 12 個月有揭露的期數平均，%）
+    capRatio: caps.length ? Math.round(caps.reduce((a, x) => a + x.cap, 0) / caps.length * 10) / 10 : null, capN: caps.length,
+    tr: { 1: ann(1, 1), 3: ann(3, 1), 5: ann(5, 1) }, px: { 1: ann(1, 2), 3: ann(3, 2), 5: ann(5, 2) }, hist,
+  };
+}
 const CORR = {}; for (const a of ORDER) { CORR[a] = {}; for (const b of ORDER) CORR[a][b] = corr[a][b].n < 26 ? null : Math.round(corr[a][b].r * 100) / 100; }
 const ends = ORDER.map(k => [k, M[k].end]);
 // updated：執行本腳本的日期（台北時間）；reports：月報資料月份，更新月報時請一併修改
 const AS_OF = { updated: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), reports: "2026 年 9～10 月", end: ends.map(x => x[1]).sort().at(-1), lagging: ends.filter(x => x[1] < ends.map(y => y[1]).sort().at(-1)).map(([k, d]) => ({ key: k, short: INFO[k].short, end: d })) };
 const header = "// 由資料整理腳本產生：淨值計算至 " + AS_OF.end.replace(/-/g, "/") + "，持股與配置為 2026 年 9–10 月月報\n";
-fs.writeFileSync(OUT + "data.js", header + "const AS_OF = " + JSON.stringify(AS_OF) + ";\n\nconst FUNDS = " + JSON.stringify(FUNDS, null, 1) + ";\n\nconst CORR = " + JSON.stringify(CORR) + ";\n");
+fs.writeFileSync(OUT + "data.js", header + "const AS_OF = " + JSON.stringify(AS_OF) + ";\n\nconst FUNDS = " + JSON.stringify(FUNDS, null, 1) + ";\n\nconst CORR = " + JSON.stringify(CORR) + ";\n\n// 配息級別的配息率與含息報酬（配息質押試算用）\nconst DIV = " + JSON.stringify(DIV) + ";\n");
 // 以該週週五為日期，讓台股與境外基金的週資料對齊同一組日期
 const friday = d => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + ((5 - t.getUTCDay() + 7) % 7)); return t.toISOString().slice(0, 10); };
 const SERIES = {}; for (const k of ORDER) SERIES[k] = M[k].weekly.map(([d, v]) => [[friday(d), AS_OF.end].sort()[0], v]); // 最後一週尚未過完時，不超過資料截止日
