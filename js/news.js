@@ -3,12 +3,24 @@
 // type：持股調整｜經理人異動｜績效與觀點｜配息｜待觀察
 // verified: false 表示只找到二手摘要、尚未由基金公司文件確認
 const NEWS_META = {
-  updated: "2026-11-30",
-  next: "2026-12-07",
+  updated: "2026-12-07",
+  next: "2026-12-14",
   frequency: "每週一（追蹤人事、評論與事件；各基金上月月報多在月中前公布，公布後的那一週補上持股變化）",
 };
 
 const NEWS = [
+  {
+    fund: "tw50", date: "2026-12-04", asOf: "2026-11-23", type: "持股調整",
+    title: "12 月指數審核：台塑納入、京元電子刪除，12/21 起生效",
+    points: [
+      "臺灣 50 指數 12 月定期審核（以 11/23 資料為準）：新增台塑（1301），刪除京元電子（2449，轉入臺灣中型 100）；12/18 收盤後生效、12/21 起適用。",
+      "候補名單：世芯-KY、彰銀、台化、和泰車、瑞昱。",
+      "1 進 1 出，兩檔權重都很小；台積電權重約 56%，對連結基金整體影響有限。",
+    ],
+    source: { name: "中央社：台灣50指數成分股調整 新增台塑剔除京元電（2026/12/4）", url: "https://www.cna.com.tw/news/afe/202612040231.aspx" },
+    note: "另見 MoneyDJ 報導：https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c673169f-e36e-42ef-bb10-080f78fb067c ；尚未取得臺灣指數公司原始公告。",
+    verified: true,
+  },
   {
     fund: "allianz", date: "2026-11-30", asOf: "2026-10-31", type: "持股調整",
     title: "10 月可轉債降到約 27%、現金升到約 7.5%，資訊科技比重下降",
@@ -53,7 +65,7 @@ const NEWS = [
       "10 月才大砍 SK hynix、加碼公司債，11 月延續降低股票部位的方向，近期淨值下跌時的防禦性提高。",
     ],
     source: { name: "MoneyDJ 週持股資料（2026/11/20）", url: "https://yuantabank.moneydj.com/w/wr/wr04.djhtm?a=ACYT168" },
-    note: "週資料只列類股與區域，個股明細要等 11 月底月報（12 月中旬公布）。",
+    note: "週資料只列類股與區域，個股明細要等 11 月底月報（12 月中旬公布）。12/7 再查 11/27 週資料：股票約 57.5%、買斷債券 23.0%、存款 22.1%，與 11/20 大致相同。",
     verified: true,
   },
   {
@@ -345,16 +357,6 @@ const NEWS = [
       "連結基金持有 00713，成分股調整會直接反映在透視後的持股與產業比重。",
     ],
     source: { name: "Money101：00713 介紹", url: "https://www.money101.com.tw/blog/00713-元大高息低波-etf-配息" },
-    verified: true,
-  },
-  {
-    fund: "tw50", date: "2026-12", asOf: null, type: "待觀察",
-    title: "台灣 50 指數每季審核，下一次在 12 月",
-    points: [
-      "0050 追蹤的臺灣 50 指數每季定期審核（3、6、9、12 月）；去年 12 月審核以 11 月下旬資料為準、結果在 12 月初公布。",
-      "台積電權重約 56%，成分股異動對連結基金影響主要在權重較小的成分股。",
-    ],
-    source: { name: "MoneyDJ：0050 基本資料", url: "https://www.moneydj.com/ETF/X/Basic/Basic0004.xdjhtm?etfid=0050.TW" },
     verified: true,
   },
 ];
