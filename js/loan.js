@@ -332,7 +332,11 @@ function renderMix(total) {
     f.alloc.forEach(([k, v]) => { const n = allocName(k); alloc[n] = (alloc[n] || 0) + w(f) * v / sum * 100; });
   });
   const allocCol = { "股票": cssVar("--s1"), "債券": cssVar("--s3"), "可轉債／股票連結票據": cssVar("--s7"), "原物料相關": cssVar("--s4") };
-  $("mix-alloc").innerHTML = barList(sortDesc(alloc), k => allocCol[k] || "#8f9ba1") + `<p class="src">可轉債與股票連結票據兼具股債性質；股票連結票據（富蘭克林）實質上偏股票。</p>`;
+  $("mix-alloc").innerHTML = barList(sortDesc(alloc), k => allocCol[k] || "#8f9ba1") + (() => {
+    const cv = alloc["可轉債／股票連結票據"] || 0, eqH = (alloc["股票"] || 0) + cv / 2;
+    return `<p class="src">可轉債與股票連結票據兼具股債性質，圖中獨立列出，沒有拆入股票或債券；股票連結票據（富蘭克林）實質上偏股票。` +
+      (cv > 0.05 ? `若把這一類各算一半股票、一半債券：股票約 ${eqH.toFixed(1)}%，債券、現金及其他約 ${(100 - eqH).toFixed(1)}%。` : "") + `</p>`;
+  })();
 
   // 債券評等：歸成投資等級／非投資等級／未評等／未揭露
   const credit = {};

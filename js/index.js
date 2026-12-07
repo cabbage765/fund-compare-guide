@@ -248,7 +248,13 @@ function drawAlloc() {
   const keys = [["股票", "--s1"], ["債券", "--s3"], ["可轉債／股票連結票據", "--s7"], ["原物料相關", "--s4"]];
   document.getElementById("alloc-legend").innerHTML = keys.map(([k, v]) => `<span><i style="background:${cssVar(v)}"></i>${k}</span>`).join("") +
     `<span><i style="background:#7fb0ea"></i>股票型 ETF</span><span><i style="background:#8f9ba1"></i>現金（含衍生性商品）</span><span><i style="background:#b9c2c6"></i>其他</span>`;
-  document.getElementById("alloc-list").innerHTML = SEL.map(f => stackRow(f, f.alloc, pal)).join("") + (!SEL.some(f => f.key === "pimco") ? "" :
+  const half = SEL.map(f => {
+    const sum = f.alloc.reduce((s, x) => s + x[1], 0), g = re => f.alloc.filter(x => re.test(x[0])).reduce((s, x) => s + x[1], 0) / sum * 100;
+    const cv = g(/可轉債/), eq = g(/^股票/) + cv / 2;
+    return cv > 0 ? `${f.short} 股票約 ${eq.toFixed(1)}%、債券及現金約 ${(100 - eq).toFixed(1)}%` : "";
+  }).filter(Boolean);
+  document.getElementById("alloc-list").innerHTML = SEL.map(f => stackRow(f, f.alloc, pal)).join("") + (!half.length ? "" :
+    `<p class="caveat">可轉債與股票連結票據在圖中獨立列出，沒有拆入股票或債券。若把這一類各算一半股票、一半債券：${half.join("；")}。</p>`) + (!SEL.some(f => f.key === "pimco") ? "" :
     `<p class="caveat">PIMCO 收益增長以淨曝險呈現：債券 35.5% 為債券部位 54.4% 扣除 −18.9% 短天期工具淨額（期貨等衍生性商品的抵銷部位）後的數字；若以總曝險計，股＋債約 119%。</p>`);
 }
 
