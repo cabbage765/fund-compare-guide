@@ -65,7 +65,7 @@ document.getElementById("main").innerHTML = `
     <div class="fact"><div class="k">成立以來最大回撤（資料自 ${ymd(f.dataStart)}）</div><div class="v">${ddText(f.mddAll)}</div></div>
   </div>
 
-  <div class="panel"><h3>淨值走勢（${f.cur === "USD" ? "美元" : "新台幣"}，期間起點 = 100）</h3><div class="filters" id="nav-chips"><span class="label">期間</span></div><p class="src" id="nav-ret" style="margin:0 0 8px"></p><div class="chart-box"><canvas id="c-nav"></canvas></div></div>
+  <div class="panel"><h3>淨值走勢（${f.cur === "USD" ? "美元" : "新台幣"}）</h3><div class="filters" id="nav-chips"><span class="label">期間</span></div><p class="src" id="nav-ret" style="margin:0 0 8px"></p><div class="chart-box"><canvas id="c-nav"></canvas></div></div>
   <div class="panel"><h3>曆年報酬</h3><div class="chart-box short"><canvas id="c-cal"></canvas></div><p class="src">${Object.keys(f.cal).includes("2026") ? `2026 年為年初至 ${md(f.end)}。` : ""}</p></div>
 
   <h2>持有資產</h2>
@@ -82,18 +82,24 @@ document.getElementById("main").innerHTML = `
   <p style="margin-top:24px">${fundLink(prev, "← " + prev.short)}　｜　${fundLink(next, next.short + " →")}</p>
 `;
 
-// 淨值走勢：可選期間，期間起點 = 100
+// 淨值走勢：可選期間；曲線以期間起點 = 100 繪製，但縱軸刻度與提示都不顯示這個指數，只顯示實際淨值
 const s = SERIES[f.key], sEnd = s[s.length - 1][0];
 const backYears = n => { const t = new Date(sEnd + "T00:00:00Z"); t.setUTCFullYear(t.getUTCFullYear() - n); return t.toISOString().slice(0, 10); };
+// 一個月前的同一天（該月沒有這一天時取月底）
+function backMonth() {
+  const y = +sEnd.slice(0, 4), m = +sEnd.slice(5, 7) - 1, d = +sEnd.slice(8, 10), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1, Math.min(d, last))).toISOString().slice(0, 10);
+}
 const NAV_PERIODS = [
   ["all", "成立至今", null],
   ["10", "十年", backYears(10)], ["5", "五年", backYears(5)], ["3", "三年", backYears(3)], ["1", "一年", backYears(1)],
   ["ytd", "今年", (+sEnd.slice(0, 4) - 1) + "-12-31"],
-  ["mtd", "本月", new Date(Date.UTC(+sEnd.slice(0, 4), +sEnd.slice(5, 7) - 1, 0)).toISOString().slice(0, 10)],
+  ["1m", "一月", backMonth()],
 ];
 // 期間起點：起算日（含）之前最後一個淨值；資料不足該期間則不提供
 const navStart = from => { if (!from) return 0; let i = -1; for (let j = 0; j < s.length && s[j][0] <= from; j++) i = j; return i; };
-let navKey = "all", navChart = null;
+// 預設顯示三年；資料不足三年的基金顯示成立至今
+let navKey = navStart(backYears(3)) >= 0 ? "3" : "all", navChart = null;
 function drawFundNav() {
   const i0 = navStart(NAV_PERIODS.find(p => p[0] === navKey)[2]), seg = s.slice(i0), base = seg[0][1];
   const ret = seg[seg.length - 1][1] / base - 1;
@@ -104,8 +110,8 @@ function drawFundNav() {
     data: { labels: seg.map(p => p[0]), datasets: [{ data: seg.map(p => p[1] / base * 100), borderColor: c, backgroundColor: c, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4 }] },
     options: {
       maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
-      plugins: { legend: { display: false }, tooltip: { callbacks: { title: it => ymd(it[0].label), label: x => `${x.raw.toFixed(1)}（淨值 ${seg[x.dataIndex][1]}）` } } },
-      scales: { x: { ticks: { maxTicksLimit: 8, callback(v) { const d = this.getLabelForValue(v); return seg.length > 140 ? ym(d) : d.slice(5).replace("-", "/"); } } } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { title: it => ymd(it[0].label), label: x => `淨值 ${seg[x.dataIndex][1]}` } } },
+      scales: { x: { ticks: { maxTicksLimit: 8, callback(v) { const d = this.getLabelForValue(v); return seg.length > 140 ? ym(d) : d.slice(5).replace("-", "/"); } } }, y: { ticks: { display: false } } },
     },
   });
 }
