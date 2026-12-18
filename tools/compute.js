@@ -131,6 +131,7 @@ for (const [key, file] of FUNDS) {
     per, mdd3: mdd(s.filter(x => x[0] >= (s.filter(y => y[0] <= a3).at(-1) || s[0])[0])), mddAll: mdd(s), cal,
     cnyes: { r1: info.return1Year, r3: info.accReturn3Year, r5: info.accReturn5Year, r10: info.accReturn10Year },
     weekly: w.map(([d, v]) => [d, +v.toFixed(4)]),
+    daily: s.map(([d, v]) => [d, +v.toFixed(4)]),
   };
   const R = result[key];
   console.log(key, cur, R.dataStart, end, Object.entries(per).filter(([n]) => n !== "si").map(([n, p]) => p ? `${n}y ${(p.ret * 100).toFixed(2)}%/${(p.vol * 100).toFixed(1)}%/${p.sharpe.toFixed(2)}` : `${n}y -`).join("  "));

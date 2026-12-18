@@ -388,8 +388,7 @@ const ends = ORDER.map(k => [k, M[k].end]);
 const AS_OF = { updated: new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10), reports: "2026 年 10～11 月", end: ends.map(x => x[1]).sort().at(-1), lagging: ends.filter(x => x[1] < ends.map(y => y[1]).sort().at(-1)).map(([k, d]) => ({ key: k, short: INFO[k].short, end: d })) };
 const header = "// 由資料整理腳本產生：淨值計算至 " + AS_OF.end.replace(/-/g, "/") + "，持股與配置為 2026 年 10–11 月月報\n";
 fs.writeFileSync(OUT + "data.js", header + "const AS_OF = " + JSON.stringify(AS_OF) + ";\n\nconst FUNDS = " + JSON.stringify(FUNDS, null, 1) + ";\n\nconst CORR = " + JSON.stringify(CORR) + ";\n\n// 配息級別的配息率與含息報酬（配息質押試算用）\nconst DIV = " + JSON.stringify(DIV) + ";\n");
-// 以該週週五為日期，讓台股與境外基金的週資料對齊同一組日期
-const friday = d => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + ((5 - t.getUTCDay() + 7) % 7)); return t.toISOString().slice(0, 10); };
-const SERIES = {}; for (const k of ORDER) SERIES[k] = M[k].weekly.map(([d, v]) => [[friday(d), AS_OF.end].sort()[0], v]); // 最後一週尚未過完時，不超過資料截止日
-fs.writeFileSync(OUT + "series.js", "// 每週最後一個交易日的淨值（原幣），供走勢圖使用\nconst SERIES = " + JSON.stringify(SERIES) + ";\n");
+// 走勢圖用每日淨值；各基金休市日不同，由前端對齊到共同日期（休市日沿用前一個淨值）
+const SERIES = {}; for (const k of ORDER) SERIES[k] = M[k].daily;
+fs.writeFileSync(OUT + "series.js", "// 每日淨值（原幣），供走勢圖使用\nconst SERIES = " + JSON.stringify(SERIES) + ";\n");
 console.log("ok", fs.statSync(OUT + "data.js").size, fs.statSync(OUT + "series.js").size);

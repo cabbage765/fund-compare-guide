@@ -140,6 +140,13 @@ function rebased(f, from) {
   return s.slice(startIdx).map(([d, v]) => ({ x: d, y: v / base * 100 }));
 }
 
+// 把各基金的每日資料對齊到共同日期：休市日沿用前一個淨值，資料起點之前與截止日之後留空
+function aligned(labels, pts) {
+  const out = [], lastX = pts.length ? pts[pts.length - 1].x : ""; let i = 0, last = null;
+  for (const d of labels) { while (i < pts.length && pts[i].x <= d) last = pts[i++].y; out.push(d > lastX ? null : last); }
+  return out;
+}
+
 function drawNav() {
   const end = AS_OF.end, from = shiftYears(end, navPeriod);
   const datasets = SEL.filter(f => navOn.has(f.key)).map(f => {
@@ -149,18 +156,19 @@ function drawNav() {
   const cfg = {
     type: "line", data: { datasets },
     options: {
-      maintainAspectRatio: false, parsing: true,
+      maintainAspectRatio: false, animation: false,
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: { position: "bottom" },
-        tooltip: { itemSort: (a, b) => b.raw.y - a.raw.y, callbacks: { title: it => it[0] && ymd(it[0].raw.x), label: c => `${c.dataset.label}：${c.raw.y.toFixed(1)}` } },
+        tooltip: { filter: c => c.raw != null, itemSort: (a, b) => b.raw - a.raw, callbacks: { title: it => it[0] && ymd(it[0].label), label: c => `${c.dataset.label}：${c.raw.toFixed(1)}` } },
       },
-      scales: { x: { type: "category", labels: undefined, ticks: { maxTicksLimit: 8, callback(v) { return ym(this.getLabelForValue(v)); } } }, y: { title: { display: true, text: "期初 = 100" } } },
+      scales: { x: { type: "category", ticks: { maxTicksLimit: 8, callback(v) { return ym(this.getLabelForValue(v)); } } }, y: { title: { display: true, text: "期初 = 100" } } },
     },
   };
-  // 以時間最長的資料集作為 x 軸標籤
+  // 所有資料集的日期聯集作為 x 軸
   const labels = [...new Set(datasets.flatMap(d => d.data.map(p => p.x)))].sort();
-  cfg.options.scales.x.labels = labels;
+  datasets.forEach(d => { d.data = aligned(labels, d.data); });
+  cfg.data.labels = labels;
   if (charts.nav) charts.nav.destroy();
   charts.nav = new Chart(document.getElementById("c-nav"), cfg);
 }
@@ -198,13 +206,14 @@ function drawUw() {
     return { label: f.short, data, borderColor: color(f), backgroundColor: color(f), borderDash: dash(f), borderWidth: 2, pointRadius: 0, pointHoverRadius: 4 };
   });
   const labels = [...new Set(datasets.flatMap(d => d.data.map(p => p.x)))].sort();
+  datasets.forEach(d => { d.data = aligned(labels, d.data); });
   if (charts.uw) charts.uw.destroy();
   charts.uw = new Chart(document.getElementById("c-uw"), {
-    type: "line", data: { datasets },
+    type: "line", data: { labels, datasets },
     options: {
-      maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
-      plugins: { legend: { position: "bottom" }, tooltip: { itemSort: (a, b) => a.raw.y - b.raw.y, callbacks: { title: it => it[0] && ymd(it[0].raw.x), label: c => `${c.dataset.label}：${c.raw.y.toFixed(1)}%` } } },
-      scales: { x: { type: "category", labels, ticks: { maxTicksLimit: 8, callback(v) { return ym(this.getLabelForValue(v)); } } }, y: { max: 0, ticks: { callback: v => v + "%" } } },
+      maintainAspectRatio: false, animation: false, interaction: { mode: "index", intersect: false },
+      plugins: { legend: { position: "bottom" }, tooltip: { filter: c => c.raw != null, itemSort: (a, b) => a.raw - b.raw, callbacks: { title: it => it[0] && ymd(it[0].label), label: c => `${c.dataset.label}：${c.raw.toFixed(1)}%` } } },
+      scales: { x: { type: "category", ticks: { maxTicksLimit: 8, callback(v) { return ym(this.getLabelForValue(v)); } } }, y: { max: 0, ticks: { callback: v => v + "%" } } },
     },
   });
 }
