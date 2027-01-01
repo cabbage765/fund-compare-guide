@@ -3,12 +3,74 @@
 // type：持股調整｜經理人異動｜績效與觀點｜配息｜待觀察
 // verified: false 表示只找到二手摘要、尚未由基金公司文件確認
 const NEWS_META = {
-  updated: "2026-12-21",
-  next: "2026-12-28",
+  updated: "2027-01-02",
+  next: "2027-01-04",
   frequency: "每週一（追蹤人事、評論與事件；各基金上月月報多在月中前公布，公布後的那一週補上持股變化）",
 };
 
 const NEWS = [
+  {
+    fund: "janus", date: "2027-01-02", asOf: "2026-07-24", type: "經理人異動",
+    title: "官方文件確認：債券經理人 Greg Wilensky 預計 2027/6/1 前後退休，Buckley 與 Keough 續任",
+    points: [
+      "駿利亨德森 2026/7/24 的公開說明書補充文件載明：Greg Wilensky 預計於 2027 年 6 月 1 日前後自資產管理業及駿利亨德森退休，屆時文件中將刪除他的名字。",
+      "Jeremiah Buckley（2015 起）與 Michael Keough（2019 起）續任共同經理人，補充文件沒有列出接替者。",
+      "Wilensky 退休前仍在任，11/30 月報仍列他為經理人。",
+    ],
+    source: { name: "駿利亨德森 Janus Investment Fund 補充公開說明書（2026/7/24，收錄於 SAI 文件開頭）", url: "https://hosted.rightprospectus.com/documents/Janus/SAI_JanusInvestmentFunds.pdf" },
+    note: "這則先前標為「待確認」，現已由官方文件確認。文件對象是同一團隊管理的美國共同基金版本；因為是本人自公司退休，本站分析的愛爾蘭版本也會受影響，但尚未看到愛爾蘭版本的公告。",
+    verified: true,
+  },
+  {
+    fund: "janus", date: "2027-01-02", asOf: "2026-11-30", type: "持股調整",
+    title: "11 月 NVIDIA 由 5.1% 降到 3.0%，加碼 Amazon 與投資等級公司債，減碼美國公債",
+    points: [
+      "資產配置（10/31 → 11/30）：股票 60.6% → 61.1%、債券 39.1% → 38.8%、現金 0.2% → 0.1%，股債比幾乎不變，調整都在內部。",
+      "股票：NVIDIA 5.10% → 2.97%、Amazon 2.70% → 3.47%、Apple 3.15% → 3.39%；Mastercard 新進前十大（1.97%）、Eli Lilly 退出。資訊科技 22.2% → 20.5%，金融 9.1%。",
+      "債券：美國公債 8.8% → 6.4%、投資等級公司債 9.0% → 10.9%、機構房貸債 9.7% → 9.4%；存續期間約 6.0 年，投資等級占債券約 92%。",
+      "11 月 −2.29%（60/40 指標 −1.76%）；近 1 年 +0.17%，指標 +4.97%，仍明顯落後。規模約 107.7 億美元。",
+    ],
+    source: { name: "駿利亨德森平衡 2026/11/30 月報", url: "https://www.janushenderson.com/hkpi-en/Document/108725/janus-henderson-balanced-fund-factsheet" },
+    note: "比重變化同時包含股價漲跌與買賣，月報未揭露實際交易。",
+    verified: true,
+  },
+  {
+    fund: "allianz", date: "2027-01-02", asOf: "2026-11-30", type: "持股調整",
+    title: "11 月現金升到約 8%、股票降到 31.4%，Apple 取代 NVIDIA 成為第一大持股",
+    points: [
+      "資產配置（10/31 → 11/30）：股票 32.7% → 31.4%、非投資等級債 33.0% → 34.2%、可轉債 26.8% → 26.3%、現金與其他 7.5% → 8.1%（其中流動資金 6.83%）。",
+      "前十大：NVIDIA 2.99% → 2.37%（第 1 降到第 3）、Apple 2.72% → 2.88%、Microsoft 2.39% → 2.82%、Amazon 約 1.6% → 2.06%；Meta 股票與 Wells Fargo 債券（各 0.76%）進入，AMD、JPMorgan Chase 退出。",
+      "產業：資訊科技 21.4% → 20.4%、通訊服務 11.9% → 12.6%、健康護理 10.1% → 8.8%、金融 10.7% → 10.4%。",
+      "規模 561.1 億 → 541.3 億美元；AT 美元截至 11 月底：近 3 個月 −4.95%、今年以來 +0.51%、近 1 年 +0.67%。未找到經理人文字評論。",
+    ],
+    source: { name: "安聯投信 2026 年 11 月月報（資料日期 2026/11/30）", url: "https://tw.allianzgi.com/documents/f-FV1" },
+    note: "台灣版月報未列國家別，信評也改用不同口徑，所以本站的國家別與信評仍沿用 9/30 資料。",
+    verified: true,
+  },
+  {
+    fund: "leaders", date: "2027-01-02", asOf: "2026-12-25", type: "持股調整",
+    title: "12 月下旬股票回升到約 60%，存款降到約 14%",
+    points: [
+      "週資料（12/11 → 12/25）：股票約 55.5% → 60.4%、買斷債券 25.3% → 24.3%、存款 18.3% → 14.3%。",
+      "股票以北美為主（41.9% → 47.3%），半導體 6.9%、日本 2.4%、亞洲不含日本 2.35%。",
+      "11 月到 12 月中持續降低股票後，12 月下旬又把現金移回北美股票。",
+    ],
+    source: { name: "MoneyDJ 週持股資料（2026/12/25）", url: "https://yuantabank.moneydj.com/w/wr/wr04.djhtm?a=ACYT168" },
+    note: "12 月底的前十大、產業與國家別約在 1 月中公布。",
+    verified: true,
+  },
+  {
+    fund: "yuantami", date: "2027-01-02", asOf: "2026-12-25", type: "持股調整",
+    title: "12 月下旬北美股票升到約 54%，日本股票降到不到 1%",
+    points: [
+      "週資料（12/11 → 12/25）：北美股票 46.0% → 53.6%、買斷債券 28.0% → 26.1%、存款 5.7% → 5.9%。",
+      "日本股票 0.66%（12/04 為 5.5%）、半導體 1.5%、已開發歐洲 0.5%。",
+      "週資料合計 89.0%，其餘約 11% 未列入分類（推測為 ETF，非官方說明）。",
+    ],
+    source: { name: "MoneyDJ 週持股資料（2026/12/25）", url: "https://yuantabank.moneydj.com/w/wr/wr04.djhtm?a=ACYT227" },
+    note: "12 月底的前十大、產業與國家別約在 1 月中公布。",
+    verified: true,
+  },
   {
     fund: "gaf", date: "2026-12-21", asOf: "2026-11-30", type: "持股調整",
     title: "11 月動用現金加碼股票與債券，NVIDIA 比重降到 1.3%，未上市的 Databricks、Anthropic 進入前十大",
@@ -58,9 +120,9 @@ const NEWS = [
       "方向：金融股減少，航運、營建與 AI 伺服器（緯創、緯穎）增加。本站持股表仍是 9 月底資料，其中遠東新（約 3.4%）已被刪除，要等資料來源更新才會反映。",
       "連結基金 11/30 持有 00713 受益憑證 95.54%、現金 4.46%（10/31 為 97.48%／2.52%）。00713 第 4 季每單位配 1.25 元、12/21 除息；本站分析的連結基金 A 類型不配息，股利留在基金內。",
     ],
-    source: { name: "自由財經：00713 換股揭曉（2026/12/16）", url: "https://ec.ltn.com.tw/article/breakingnews/5674770" },
-    note: "名單另見今周刊（2026/12/16）：https://www.businesstoday.com.tw/article/category/183013/post/202612160089/ ；多家媒體名單一致，但尚未取得臺灣指數公司原始公告，故標為待確認。連結基金持有比例取自 MoneyDJ（基金公司公布）。",
-    verified: false,
+    source: { name: "臺灣指數公司技術通知：特選高股息低波動股價指數成分股審核結果（2026/12/16）", url: "https://backend.taiwanindex.com.tw/api/downloadFile/TechnicalNotices/1372/tw" },
+    note: "2027/1/2 更新：已取得臺灣指數公司原始技術通知，30 檔名單與先前媒體報導完全一致，改為已確認。連結基金持有比例取自 MoneyDJ（基金公司公布）。",
+    verified: true,
   },
   {
     fund: "leaders", date: "2026-12-17", asOf: "2026-11-30", type: "持股調整",
@@ -170,8 +232,8 @@ const NEWS = [
       "候補名單：世芯-KY、彰銀、台化、和泰車、瑞昱。",
       "1 進 1 出，兩檔權重都很小；台積電權重約 56%，對連結基金整體影響有限。",
     ],
-    source: { name: "中央社：台灣50指數成分股調整 新增台塑剔除京元電（2026/12/4）", url: "https://www.cna.com.tw/news/afe/202612040231.aspx" },
-    note: "另見 MoneyDJ 報導：https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c673169f-e36e-42ef-bb10-080f78fb067c ；尚未取得臺灣指數公司原始公告。",
+    source: { name: "臺灣指數公司公告：臺灣指數系列成分股定期審核結果（2026/12/4）", url: "https://taiwanindex.com.tw/news/469" },
+    note: "另見 MoneyDJ 報導：https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=c673169f-e36e-42ef-bb10-080f78fb067c ；2027/1/2 已用臺灣指數公司原始公告核對。",
     verified: true,
   },
   {
@@ -380,43 +442,6 @@ const NEWS = [
     verified: true,
   },
   {
-    fund: "franklin", date: "2026-09-30", asOf: "2026-09-30", type: "持股調整",
-    title: "第 3 季同時增加股票與債券，讓現金部位下降",
-    points: [
-      "季內提高固定收益與股票曝險，現金略為減少。",
-      "9 月市場集中度升高時，趁機加碼金融與公用事業類股。",
-      "債券部位：能源類債券有正貢獻；美國公債、金融與證券化商品拖累。個別發行人中 Broadcom、Venture Global、Bausch Health 貢獻最多，美國公債、Community Health Systems、Amazon 拖累。",
-      "股票部位：Microsoft、Chevron、ExxonMobil 貢獻；Home Depot、IBM、Southern Co. 拖累。",
-    ],
-    source: { name: "Franklin Income Fund 第 3 季評論（2026/9/30）", url: "https://www.franklintempletonme.com/download/gem/product-commentary/90ddf8f9-4a1d-4a77-b345-92543e855cd3/ProductCommentary-FranklinIncomeFund-40155-AE-en-GB.pdf" },
-    note: "評論文件為投資同一主基金的杜拜聯接級別，主基金與本站分析的 A(acc) USD 相同。",
-    verified: true,
-  },
-  {
-    fund: "franklin", date: "2026-09-30", asOf: "2026-09-30", type: "績效與觀點",
-    title: "經理人看好公債的避險角色，對非投資等級債維持精挑細選",
-    points: [
-      "第 3 季 A(Mdis) 級別表現優於混合指標。",
-      "公債：殖利率相對歷史偏高，具吸引力，可在市場波動時發揮避險效果。",
-      "投資等級公司債：絕對殖利率吸引人，但信用利差仍窄，未來報酬主要來自利率與票息。",
-      "非投資等級債：偏好有能力處理到期債務的公司，維持平衡且謹慎的選債。",
-    ],
-    source: { name: "Franklin Income Fund 第 3 季評論（2026/9/30）", url: "https://www.franklintempletonme.com/download/gem/product-commentary/90ddf8f9-4a1d-4a77-b345-92543e855cd3/ProductCommentary-FranklinIncomeFund-40155-AE-en-GB.pdf" },
-    verified: true,
-  },
-  {
-    fund: "janus", date: "2026-10", asOf: "2026-09-30", type: "經理人異動",
-    title: "債券經理人 Greg Wilensky 預計 2027 年 6 月退休，不另補人",
-    points: [
-      "Morningstar 分析師評論（2026/7/30）：駿利亨德森於 2026/7/24 宣布，美國固定收益主管 Greg Wilensky 將於 2027 年 6 月退休，預計不會指定直接接替者。",
-      "Jeremiah Buckley（2015 起）與 Michael Keough（2019 起）續任共同經理人；Morningstar 維持「人員」評等為高於平均。",
-      "Wilensky 自 2020/2 起列名經理人；退休前仍在任，所以駿利 10/31 月報與官網產品頁仍列有他的名字。第 3 季評論摘要（Seeking Alpha 轉載）也提到同一件事。",
-    ],
-    source: { name: "Morningstar 分析師評論：Upcoming manager retirement; ratings unchanged（2026/7/30）", url: "https://www.morningstar.com/funds/XNAS/JABNX/quote" },
-    note: "12/14 更新：已有 Morningstar 與季評摘要兩個來源，日期與內容一致，但仍未取得駿利亨德森的原始公告，故維持「待確認」。Morningstar 評論對象為同一團隊管理的美國共同基金版本。",
-    verified: false,
-  },
-  {
     fund: "janus", date: "2026-10", asOf: "2026-09-30", type: "持股調整",
     title: "8 月調降股票部位控制風險，債券存續期間偏短",
     points: [
@@ -426,39 +451,6 @@ const NEWS = [
     ],
     source: { name: "Seeking Alpha 轉載之第 3 季評論摘要", url: "https://seekingalpha.com/article/4958494-janus-henderson-balanced-fund-q3-2026-commentary" },
     verified: false,
-  },
-  {
-    fund: "pimco", date: "2026-09-30", asOf: "2026-09-30", type: "經理人異動",
-    title: "Erin Browne 獲提名美國財政部國際事務次長，不再列名經理人",
-    points: [
-      "美國財政部 2026/4/13 公告，總統有意提名 PIMCO 董事總經理暨投資組合經理 Erin Browne 出任財政部國際事務次長（Under Secretary for International Affairs）。",
-      "月報經理人由 3/31 的 4 位（Emmanuel Sharef、Erin Browne、Daniel Ivascyn、Joshua Anderson）減為 8 月起的 3 位，10/31 月報維持 3 位。",
-      "其餘三位經理人續任，未見 PIMCO 調整投資策略的說明。",
-    ],
-    source: { name: "美國財政部新聞稿（2026/4/13）", url: "https://home.treasury.gov/news/press-releases/sb0439" },
-    verified: true,
-  },
-  {
-    fund: "pimco", date: "2026-09-30", asOf: "2026-09-30", type: "持股調整",
-    title: "債券風險由公債轉向證券化（機構房貸），存續期間小幅拉長",
-    points: [
-      "存續期間貢獻：政府相關 3.09 年（3 月）→ 2.7 年（9 月）；證券化 2.19 年 → 3.1 年。",
-      "整體有效存續期間 2.38 年（3 月）→ 2.51 年（8 月）→ 2.57 年（9 月）。",
-      "8 月 → 9 月：美股 41.4% → 42.3%，新興市場債 5.9% → 5.6%，規模 189 億 → 198 億美元。",
-    ],
-    source: { name: "PIMCO 月報（2026/3/31、8/31、9/30）", url: "https://secure.fundsupermart.com/fsm/admin/buy/factsheet/factsheetALZP63.pdf" },
-    verified: true,
-  },
-  {
-    fund: "sgehi", date: "2026-09-30", asOf: "2026-09-30", type: "持股調整",
-    title: "前十大：Apple、Alphabet 比重下降，Cisco、NVIDIA 上升",
-    points: [
-      "6/30 → 9/30：NVIDIA 4.52% → 4.73%，Apple 4.20% → 3.55%，Alphabet 3.68% → 3.27%，Cisco 2.17% → 2.41%。",
-      "9/30 前十大另有 Verizon、Accenture、Microsoft、Costco、Fortinet、Analog Devices，合計約 24%。",
-      "量化模型每月調整，未找到經理人文字評論。",
-    ],
-    source: { name: "貝萊德官網與 2026/9/30 月報", url: "https://www.blackrock.com/sg/en/literature/fact-sheet/bgf-systematic-global-equity-high-income-fund-class-a2-usd-factsheet-lu0265550359-sg-en-individual.pdf" },
-    verified: true,
   },
   {
     fund: "leaders", date: "2026-10", asOf: "2026-09-30", type: "持股調整",

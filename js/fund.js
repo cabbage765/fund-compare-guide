@@ -66,7 +66,7 @@ document.getElementById("main").innerHTML = `
   </div>
 
   <div class="panel"><h3>淨值走勢（${f.cur === "USD" ? "美元" : "新台幣"}）</h3><div class="filters" id="nav-chips"><span class="label">期間</span></div><p class="src" id="nav-ret" style="margin:0 0 8px"></p><div class="chart-box"><canvas id="c-nav"></canvas></div></div>
-  <div class="panel"><h3>曆年報酬</h3><div class="chart-box short"><canvas id="c-cal"></canvas></div><p class="src">${Object.keys(f.cal).includes("2026") ? `2026 年為年初至 ${md(f.end)}。` : ""}</p></div>
+  <div class="panel"><h3>曆年報酬</h3><div class="chart-box short"><canvas id="c-cal"></canvas></div><p class="src">${Object.keys(f.cal).includes(f.end.slice(0, 4)) ? `${f.end.slice(0, 4)} 年為年初至 ${md(f.end)}。` : ""}</p></div>
 
   <h2>持有資產</h2>
   <div class="two-col">

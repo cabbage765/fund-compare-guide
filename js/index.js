@@ -223,7 +223,7 @@ const drawUwChips = fundChips(document.getElementById("uw-funds"), uwOn, drawUw)
 function drawCal() {
   const years = [...new Set(SEL.flatMap(f => Object.keys(f.cal)))].map(Number).filter(y => y >= 2016).sort();
   document.getElementById("cal-table").innerHTML = `
-    <thead><tr><th>基金</th>${years.map(y => `<th>${y}${y === 2026 ? `<span class='sub'>至 ${md(AS_OF.end)}</span>` : ""}</th>`).join("")}</tr></thead>
+    <thead><tr><th>基金</th>${years.map(y => `<th>${y}${y === +AS_OF.end.slice(0, 4) ? `<span class='sub'>至 ${md(AS_OF.end)}</span>` : ""}</th>`).join("")}</tr></thead>
     <tbody>${SEL.map(f => `<tr><td class="fund">${fundLink(f)}</td>${years.map(y => {
       const v = f.cal[y];
       return v == null ? `<td class="na">—</td>` : `<td class="heat" style="${divBg(v, 0.5)}" data-tip="<b>${f.short}</b><br>${y} 年：${pct(v, 1, true)}">${pct(v, 1, true)}</td>`;
